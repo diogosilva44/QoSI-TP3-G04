@@ -32,9 +32,3 @@ scripts/         Setup do ambiente e execução automática
 - Docker e docker-compose
 - iperf3, Scapy, tc (iproute2)
 - Prometheus + Grafana
-
-## Como reproduzir
-```bash
-./scripts/setup.sh        # instala dependências
-./scripts/run_all.sh      # arranca topologia, cadeia de VNFs e experiências
-```
