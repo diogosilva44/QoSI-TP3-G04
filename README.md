@@ -5,7 +5,9 @@
 ## Grupo 04
 | Nome | Nº | Email |
 |---|---|---|
-| | | |
+| Alexandre Monsanto | PG65397 |
+| Diogo Silva | PG63941 |
+| Orlando Costa | PG65434 |
 
 ## Descrição
 Implementação de uma cadeia de VNFs (Classificador → Firewall → Policiador/Agendador → Monitor) numa topologia emulada, e avaliação do impacto em latência, jitter, throughput e perda de pacotes para tráfego VoIP, vídeo e best-effort.
