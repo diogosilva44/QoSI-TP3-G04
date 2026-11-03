@@ -3,8 +3,8 @@
 **UC:** Qualidade de Serviço na Internet · 2026/2027 · Universidade do Minho
 
 ## Grupo 04
-| Nome | Nº | Email |
-|---|---|---|
+| Nome | Nº |
+|---|---|
 | Alexandre Monsanto | PG65397 |
 | Diogo Silva | PG63941 |
 | Orlando Costa | PG65434 |
