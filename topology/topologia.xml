@@ -1,72 +1,72 @@
-<?xml version='1.0' encoding='UTF-8'?>
+<?xml version='1.0' encoding='utf-8'?>
 <scenario>
-  <networks/>
+  <networks />
   <devices>
-    <device id="1" name="pc" icon="" canvas="1" type="PC" class="" image="" compose="" compose_name="">
-      <position x="67.77777862548828" y="97.77777862548828" lat="-8.783527298653082e-06" lon="6.0885814462945534e-06" alt="0.0"/>
+    <device id="1" name="pc" type="PC" canvas="1">
+      <position x="100" y="250" />
       <services>
-        <service name="StaticRoute"/>
+        <service name="StaticRoute" />
       </services>
     </device>
-    <device id="2" name="classificação" icon="" canvas="1" type="router" class="docker" image="qosi-vnf:tp3" compose="" compose_name="">
-      <position x="278.8888854980469" y="453.3333435058594" lat="-4.0723627127228446e-05" lon="2.5053014841395466e-05" alt="0.0"/>
+    <device id="2" name="vnf-classificacao" type="router" canvas="1" class="docker" image="qosi-vnf:tp3">
+      <position x="310" y="250" />
       <services>
-        <service name="StaticRoute"/>
+        <service name="StaticRoute" />
       </services>
     </device>
-    <device id="3" name="policiamento" icon="" canvas="1" type="router" class="docker" image="qosi-vnf:tp3" compose="" compose_name="">
-      <position x="500.0" y="94.44444274902344" lat="-8.484088642159856e-06" lon="4.491576420597607e-05" alt="0.0"/>
+    <device id="3" name="vnf-policiamento" type="router" canvas="1" class="docker" image="qosi-vnf:tp3">
+      <position x="520" y="250" />
       <services>
-        <service name="StaticRoute"/>
+        <service name="StaticRoute" />
       </services>
     </device>
-    <device id="4" name="monitorização" icon="" canvas="1" type="router" class="docker" image="qosi-vnf:tp3" compose="" compose_name="">
-      <position x="680.0" y="461.1111145019531" lat="-4.142231618344551e-05" lon="6.108543932012745e-05" alt="0.0"/>
+    <device id="4" name="vnf-monitorizacao" type="router" canvas="1" class="docker" image="qosi-vnf:tp3">
+      <position x="730" y="250" />
       <services>
-        <service name="StaticRoute"/>
+        <service name="StaticRoute" />
       </services>
     </device>
-    <device id="5" name="servidor" icon="" canvas="1" type="PC" class="" image="" compose="" compose_name="">
-      <position x="936.6666870117188" y="88.88888549804688" lat="-7.985024443124532e-06" lon="8.414220010682229e-05" alt="0.0"/>
+    <device id="5" name="servidor" type="PC" canvas="1">
+      <position x="940" y="250" />
       <services>
-        <service name="StaticRoute"/>
+        <service name="StaticRoute" />
       </services>
     </device>
   </devices>
   <links>
     <link node1="1" node2="2">
-      <iface1 id="0" name="eth0" mac="02:00:00:00:01:00" ip4="10.0.1.1" ip4_mask="30"/>
-      <iface2 id="0" name="eth0" mac="02:00:00:00:02:00" ip4="10.0.1.2" ip4_mask="30"/>
-      <options delay="1000" bandwidth="100000000" loss="0.0" dup="0" jitter="0" unidirectional="0" buffer="0"/>
+      <iface1 id="0" name="eth0" mac="02:00:00:00:01:00" ip4="10.0.1.1" ip4_mask="30" />
+      <iface2 id="0" name="eth0" mac="02:00:00:00:02:00" ip4="10.0.1.2" ip4_mask="30" />
+      <options bandwidth="100000000" delay="1000" loss="0" unidirectional="0" />
     </link>
     <link node1="2" node2="3">
-      <iface1 id="1" name="eth1" mac="02:00:00:00:02:01" ip4="10.0.2.1" ip4_mask="30"/>
-      <iface2 id="0" name="eth0" mac="02:00:00:00:03:00" ip4="10.0.2.2" ip4_mask="30"/>
-      <options delay="1000" bandwidth="100000000" loss="0.0" dup="0" jitter="0" unidirectional="0" buffer="0"/>
+      <iface1 id="1" name="eth1" mac="02:00:00:00:02:01" ip4="10.0.2.1" ip4_mask="30" />
+      <iface2 id="0" name="eth0" mac="02:00:00:00:03:00" ip4="10.0.2.2" ip4_mask="30" />
+      <options bandwidth="100000000" delay="1000" loss="0" unidirectional="0" />
     </link>
     <link node1="3" node2="4">
-      <iface1 id="1" name="eth1" mac="02:00:00:00:03:01" ip4="10.0.3.1" ip4_mask="30"/>
-      <iface2 id="0" name="eth0" mac="02:00:00:00:04:00" ip4="10.0.3.2" ip4_mask="30"/>
-      <options delay="1000" bandwidth="10000000" loss="0.0" dup="0" jitter="0" unidirectional="0" buffer="0"/>
+      <iface1 id="1" name="eth1" mac="02:00:00:00:03:01" ip4="10.0.3.1" ip4_mask="30" />
+      <iface2 id="0" name="eth0" mac="02:00:00:00:04:00" ip4="10.0.3.2" ip4_mask="30" />
+      <options bandwidth="10000000" delay="1000" loss="0" unidirectional="0" />
     </link>
     <link node1="4" node2="5">
-      <iface1 id="1" name="eth1" mac="02:00:00:00:04:01" ip4="10.0.4.1" ip4_mask="30"/>
-      <iface2 id="0" name="eth0" mac="02:00:00:00:05:00" ip4="10.0.4.2" ip4_mask="30"/>
-      <options delay="1000" bandwidth="100000000" loss="0.0" dup="0" jitter="0" unidirectional="0" buffer="0"/>
+      <iface1 id="1" name="eth1" mac="02:00:00:00:04:01" ip4="10.0.4.1" ip4_mask="30" />
+      <iface2 id="0" name="eth0" mac="02:00:00:00:05:00" ip4="10.0.4.2" ip4_mask="30" />
+      <options bandwidth="100000000" delay="1000" loss="0" unidirectional="0" />
     </link>
   </links>
   <service_configurations>
     <service name="StaticRoute" node="1">
       <templates>
-        <template name="staticroute.sh"><![CDATA[#!/bin/bash
+        <template name="staticroute.sh">#!/bin/bash
 set -eu
 ip route replace default via 10.0.1.2 dev eth0
-]]></template>
+</template>
       </templates>
     </service>
     <service name="StaticRoute" node="2">
       <templates>
-        <template name="staticroute.sh"><![CDATA[#!/bin/bash
+        <template name="staticroute.sh">#!/bin/bash
 set -eu
 sysctl -w net.ipv4.ip_forward=1
 sysctl -w net.ipv4.conf.all.rp_filter=0
@@ -75,12 +75,20 @@ sysctl -w net.ipv4.conf.eth0.rp_filter=0
 sysctl -w net.ipv4.conf.eth1.rp_filter=0
 ip route replace 10.0.3.0/30 via 10.0.2.2 dev eth1
 ip route replace 10.0.4.0/30 via 10.0.2.2 dev eth1
-]]></template>
+# Classificacao IPv4 no sentido PC -&gt; servidor
+iptables -t mangle -N QOSI_CLASS 2&gt;/dev/null || true
+iptables -t mangle -F QOSI_CLASS
+iptables -t mangle -C FORWARD -i eth0 -o eth1 -j QOSI_CLASS 2&gt;/dev/null ||
+    iptables -t mangle -A FORWARD -i eth0 -o eth1 -j QOSI_CLASS
+iptables -t mangle -A QOSI_CLASS -j DSCP --set-dscp 0
+iptables -t mangle -A QOSI_CLASS -p udp --dport 5001 -j DSCP --set-dscp 46
+iptables -t mangle -A QOSI_CLASS -p udp --dport 5002 -j DSCP --set-dscp 34
+</template>
       </templates>
     </service>
     <service name="StaticRoute" node="3">
       <templates>
-        <template name="staticroute.sh"><![CDATA[#!/bin/bash
+        <template name="staticroute.sh">#!/bin/bash
 set -eu
 sysctl -w net.ipv4.ip_forward=1
 sysctl -w net.ipv4.conf.all.rp_filter=0
@@ -89,12 +97,12 @@ sysctl -w net.ipv4.conf.eth0.rp_filter=0
 sysctl -w net.ipv4.conf.eth1.rp_filter=0
 ip route replace 10.0.1.0/30 via 10.0.2.1 dev eth0
 ip route replace 10.0.4.0/30 via 10.0.3.2 dev eth1
-]]></template>
+</template>
       </templates>
     </service>
     <service name="StaticRoute" node="4">
       <templates>
-        <template name="staticroute.sh"><![CDATA[#!/bin/bash
+        <template name="staticroute.sh">#!/bin/bash
 set -eu
 sysctl -w net.ipv4.ip_forward=1
 sysctl -w net.ipv4.conf.all.rp_filter=0
@@ -103,44 +111,16 @@ sysctl -w net.ipv4.conf.eth0.rp_filter=0
 sysctl -w net.ipv4.conf.eth1.rp_filter=0
 ip route replace 10.0.1.0/30 via 10.0.3.1 dev eth0
 ip route replace 10.0.2.0/30 via 10.0.3.1 dev eth0
-]]></template>
+</template>
       </templates>
     </service>
     <service name="StaticRoute" node="5">
       <templates>
-        <template name="staticroute.sh"><![CDATA[#!/bin/bash
+        <template name="staticroute.sh">#!/bin/bash
 set -eu
 ip route replace default via 10.0.4.1 dev eth0
-]]></template>
+</template>
       </templates>
     </service>
   </service_configurations>
-  <session_origin lat="0.0" lon="0.0" alt="0.0"/>
-  <session_options>
-    <configuration name="controlnet" value=""/>
-    <configuration name="controlnet0" value=""/>
-    <configuration name="controlnet1" value=""/>
-    <configuration name="controlnet2" value=""/>
-    <configuration name="controlnet3" value=""/>
-    <configuration name="controlnet_updown_script" value=""/>
-    <configuration name="enablerj45" value="1"/>
-    <configuration name="preservedir" value="0"/>
-    <configuration name="enablesdt" value="0"/>
-    <configuration name="sdturl" value="tcp://127.0.0.1:50000/"/>
-    <configuration name="ovs" value="0"/>
-    <configuration name="platform_id_start" value="1"/>
-    <configuration name="nem_id_start" value="1"/>
-    <configuration name="link_enabled" value="1"/>
-    <configuration name="loss_threshold" value="30"/>
-    <configuration name="link_interval" value="1"/>
-    <configuration name="link_timeout" value="4"/>
-    <configuration name="mtu" value="0"/>
-    <configuration name="checksums" value="0"/>
-  </session_options>
-  <session_metadata>
-    <configuration name="shapes" value="[]"/>
-    <configuration name="edges" value="[]"/>
-    <configuration name="hidden" value="[]"/>
-    <configuration name="canvas" value="{&quot;gridlines&quot;: true, &quot;canvases&quot;: [{&quot;id&quot;: 1, &quot;wallpaper&quot;: null, &quot;wallpaper_style&quot;: 1, &quot;fit_image&quot;: false, &quot;dimensions&quot;: [1000, 750]}]}"/>
-  </session_metadata>
 </scenario>
