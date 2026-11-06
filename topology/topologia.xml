@@ -1,0 +1,118 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scenario>
+  <networks />
+  <devices>
+    <device id="1" name="pc" type="PC" canvas="1">
+      <position x="100" y="250" />
+      <services>
+        <service name="StaticRoute" />
+      </services>
+    </device>
+    <device id="2" name="vnf-classificacao" type="router" canvas="1" class="docker" image="qosi-vnf:tp3">
+      <position x="310" y="250" />
+      <services>
+        <service name="StaticRoute" />
+      </services>
+    </device>
+    <device id="3" name="vnf-policiamento" type="router" canvas="1" class="docker" image="qosi-vnf:tp3">
+      <position x="520" y="250" />
+      <services>
+        <service name="StaticRoute" />
+      </services>
+    </device>
+    <device id="4" name="vnf-monitorizacao" type="router" canvas="1" class="docker" image="qosi-vnf:tp3">
+      <position x="730" y="250" />
+      <services>
+        <service name="StaticRoute" />
+      </services>
+    </device>
+    <device id="5" name="servidor" type="PC" canvas="1">
+      <position x="940" y="250" />
+      <services>
+        <service name="StaticRoute" />
+      </services>
+    </device>
+  </devices>
+  <links>
+    <link node1="1" node2="2">
+      <iface1 id="0" name="eth0" mac="02:00:00:00:01:00" ip4="10.0.1.1" ip4_mask="30" />
+      <iface2 id="0" name="eth0" mac="02:00:00:00:02:00" ip4="10.0.1.2" ip4_mask="30" />
+      <options bandwidth="100000000" delay="1000" loss="0" unidirectional="0" />
+    </link>
+    <link node1="2" node2="3">
+      <iface1 id="1" name="eth1" mac="02:00:00:00:02:01" ip4="10.0.2.1" ip4_mask="30" />
+      <iface2 id="0" name="eth0" mac="02:00:00:00:03:00" ip4="10.0.2.2" ip4_mask="30" />
+      <options bandwidth="100000000" delay="1000" loss="0" unidirectional="0" />
+    </link>
+    <link node1="3" node2="4">
+      <iface1 id="1" name="eth1" mac="02:00:00:00:03:01" ip4="10.0.3.1" ip4_mask="30" />
+      <iface2 id="0" name="eth0" mac="02:00:00:00:04:00" ip4="10.0.3.2" ip4_mask="30" />
+      <options bandwidth="10000000" delay="1000" loss="0" unidirectional="0" />
+    </link>
+    <link node1="4" node2="5">
+      <iface1 id="1" name="eth1" mac="02:00:00:00:04:01" ip4="10.0.4.1" ip4_mask="30" />
+      <iface2 id="0" name="eth0" mac="02:00:00:00:05:00" ip4="10.0.4.2" ip4_mask="30" />
+      <options bandwidth="100000000" delay="1000" loss="0" unidirectional="0" />
+    </link>
+  </links>
+  <service_configurations>
+    <service name="StaticRoute" node="1">
+      <templates>
+        <template name="staticroute.sh">#!/bin/bash
+set -eu
+ip route replace default via 10.0.1.2 dev eth0
+</template>
+      </templates>
+    </service>
+    <service name="StaticRoute" node="2">
+      <templates>
+        <template name="staticroute.sh">#!/bin/bash
+set -eu
+sysctl -w net.ipv4.ip_forward=1
+sysctl -w net.ipv4.conf.all.rp_filter=0
+sysctl -w net.ipv4.conf.default.rp_filter=0
+sysctl -w net.ipv4.conf.eth0.rp_filter=0
+sysctl -w net.ipv4.conf.eth1.rp_filter=0
+ip route replace 10.0.3.0/30 via 10.0.2.2 dev eth1
+ip route replace 10.0.4.0/30 via 10.0.2.2 dev eth1
+</template>
+      </templates>
+    </service>
+    <service name="StaticRoute" node="3">
+      <templates>
+        <template name="staticroute.sh">#!/bin/bash
+set -eu
+sysctl -w net.ipv4.ip_forward=1
+sysctl -w net.ipv4.conf.all.rp_filter=0
+sysctl -w net.ipv4.conf.default.rp_filter=0
+sysctl -w net.ipv4.conf.eth0.rp_filter=0
+sysctl -w net.ipv4.conf.eth1.rp_filter=0
+ip route replace 10.0.1.0/30 via 10.0.2.1 dev eth0
+ip route replace 10.0.4.0/30 via 10.0.3.2 dev eth1
+</template>
+      </templates>
+    </service>
+    <service name="StaticRoute" node="4">
+      <templates>
+        <template name="staticroute.sh">#!/bin/bash
+set -eu
+sysctl -w net.ipv4.ip_forward=1
+sysctl -w net.ipv4.conf.all.rp_filter=0
+sysctl -w net.ipv4.conf.default.rp_filter=0
+sysctl -w net.ipv4.conf.eth0.rp_filter=0
+sysctl -w net.ipv4.conf.eth1.rp_filter=0
+ip route replace 10.0.1.0/30 via 10.0.3.1 dev eth0
+ip route replace 10.0.2.0/30 via 10.0.3.1 dev eth0
+</template>
+      </templates>
+    </service>
+    <service name="StaticRoute" node="5">
+      <templates>
+        <template name="staticroute.sh">#!/bin/bash
+set -eu
+ip route replace default via 10.0.4.1 dev eth0
+</template>
+      </templates>
+    </service>
+  </service_configurations>
+</scenario>
