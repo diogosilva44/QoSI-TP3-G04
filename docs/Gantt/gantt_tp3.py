@@ -6,6 +6,7 @@ Dependência: pip3 install matplotlib
 
 Para atualizar o plano, edita apenas TAREFAS, ENTREGAS e FASES.
 Semanas contam a partir de 1; 'inicio' e 'duracao' estão em semanas.
+Estado: "feito" = cor escura; "previsto" = tom claro da mesma cor.
 """
 from pathlib import Path
 import matplotlib
@@ -13,21 +14,30 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 from matplotlib.lines import Line2D
+from matplotlib.colors import to_rgb, to_hex
 
-# (nome, semana_inicio, duracao_em_semanas, estado)  estado: "feito" | "previsto"
+# categoria -> cor base
+CORES = {
+    "Planeamento e base":  "#3B5B92",
+    "VNFs":                "#2E7D6B",
+    "Integração e testes": "#B5651D",
+    "Relatório":           "#7A4E8C",
+}
+
+# (nome, categoria, semana_inicio, duracao_em_semanas, estado)  estado: "feito" | "previsto"
 TAREFAS = [
-    ("Topologia CORE + imagem Docker",   1, 2, "feito"),
-    ("Proposta + Gantt",                 1, 3, "previsto"),
-    ("Geradores de tráfego",             2, 2, "previsto"),
-    ("VNF classificação (DSCP)",         3, 1, "feito"),
-    ("VNF controlo de acesso",           3, 1, "previsto"),
-    ("VNF policiamento (tc)",            3, 2, "previsto"),
-    ("VNF monitorização",                4, 1, "previsto"),
-    ("Encadeamento + integração",        4, 2, "previsto"),
-    ("Testes e medições",                5, 2, "previsto"),
-    ("Otimização de parâmetros",         6, 1, "previsto"),
-    ("Experiências finais",              7, 1, "previsto"),
-    ("Relatório final + vídeo",          6, 2, "previsto"),
+    ("Topologia CORE + imagem Docker", "Planeamento e base",  1, 2, "feito"),
+    ("Proposta + Gantt",               "Planeamento e base",  1, 2, "feito"),
+    ("Geradores de tráfego",           "Planeamento e base",  2, 2, "previsto"),
+    ("VNF classificação (DSCP)",       "VNFs",                3, 1, "feito"),
+    ("VNF controlo de acesso",         "VNFs",                3, 1, "previsto"),
+    ("VNF policiamento (tc)",          "VNFs",                3, 2, "previsto"),
+    ("VNF monitorização",              "VNFs",                4, 1, "previsto"),
+    ("Encadeamento + integração",      "Integração e testes", 4, 2, "previsto"),
+    ("Testes e medições",              "Integração e testes", 5, 2, "previsto"),
+    ("Otimização de parâmetros",       "Integração e testes", 6, 1, "previsto"),
+    ("Experiências finais",            "Integração e testes", 7, 1, "previsto"),
+    ("Relatório final + vídeo",        "Relatório",           6, 2, "previsto"),
 ]
 
 # (rótulo, semana em que termina)  -> losango no fim dessa semana
@@ -37,24 +47,29 @@ ENTREGAS = [("Proposta", 3), ("Progresso", 5), ("Final", 7)]
 FASES = [("Fase 1", 1, 2), ("Fase 2", 3, 4), ("Fase 3", 5, 6), ("Fase 4", 7, 7)]
 
 N_SEM = 7
-COR_FEITO, COR_PREV, COR_LINHA = "#2F2F2F", "#9AA5B1", "#BBBBBB"
+COR_LINHA = "#BBBBBB"
+
+
+def claro(cor, f=0.6):
+    """Mistura a cor com branco (f = fração de branco)."""
+    return to_hex(tuple(c + (1 - c) * f for c in to_rgb(cor)))
+
 
 plt.rcParams.update({"font.family": "serif",
                      "font.serif": ["DejaVu Serif", "Times New Roman", "Liberation Serif"]})
 
 n = len(TAREFAS) + 1                      # +1 linha para as entregas
-fig, ax = plt.subplots(figsize=(9.5, 5.4))
+fig, ax = plt.subplots(figsize=(9.5, 5.8))
 
-for i, (nome, ini, dur, estado) in enumerate(TAREFAS):
-    y = n - 1 - i
-    ax.barh(y, dur, left=ini - 1, height=0.5,
-            color=COR_FEITO if estado == "feito" else COR_PREV,
-            edgecolor="black", linewidth=0.6, zorder=3)
+for i, (nome, cat, ini, dur, estado) in enumerate(TAREFAS):
+    base = CORES[cat]
+    ax.barh(n - 1 - i, dur, left=ini - 1, height=0.5,
+            color=base if estado == "feito" else claro(base),
+            edgecolor=base, linewidth=0.9, zorder=3)
 
-y_ent = 0
 for rotulo, sem in ENTREGAS:
-    ax.plot(sem, y_ent, marker="D", color="black", markersize=7, zorder=4, clip_on=False)
-    ax.text(sem - 0.15, y_ent, rotulo, ha="right", va="center", fontsize=8.5)
+    ax.plot(sem, 0, marker="D", color="black", markersize=7, zorder=4, clip_on=False)
+    ax.text(sem - 0.15, 0, rotulo, ha="right", va="center", fontsize=8.5)
 
 ax.set_yticks(range(n))
 ax.set_yticklabels(["Entregas (PDF)"] + [t[0] for t in TAREFAS][::-1], fontsize=9)
@@ -76,10 +91,12 @@ for rotulo, a, b in FASES:                # faixa das fases por cima das semanas
     ax.plot([a - 1 + 0.06, b - 0.06], [1.07, 1.07], transform=ax.get_xaxis_transform(),
             color="black", linewidth=0.8, clip_on=False)
 
-ax.legend(handles=[Patch(facecolor=COR_FEITO, edgecolor="black", label="Concluído (no repositório)"),
-                   Patch(facecolor=COR_PREV, edgecolor="black", label="Previsto"),
-                   Line2D([], [], marker="D", color="black", linestyle="", label="Entrega")],
-          loc="upper center", bbox_to_anchor=(0.45, -0.02), ncol=3, frameon=False, fontsize=9)
+legenda = [Patch(facecolor=c, edgecolor=c, label=k) for k, c in CORES.items()]
+legenda += [Patch(facecolor="#555555", edgecolor="#555555", label="Concluído (tom escuro)"),
+            Patch(facecolor=claro("#555555"), edgecolor="#555555", label="Previsto (tom claro)"),
+            Line2D([], [], marker="D", color="black", linestyle="", label="Entrega")]
+ax.legend(handles=legenda, loc="upper center", bbox_to_anchor=(0.45, -0.02),
+          ncol=4, frameon=False, fontsize=8.5)
 
 fig.tight_layout()
 saida = Path(__file__).resolve().parent
