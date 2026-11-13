@@ -58,7 +58,7 @@
     <link node1="3" node2="4">
       <iface1 id="1" name="eth1" mac="02:00:00:00:03:01" ip4="10.0.4.1" ip4_mask="30" />
       <iface2 id="0" name="eth0" mac="02:00:00:00:04:00" ip4="10.0.4.2" ip4_mask="30" />
-      <options bandwidth="10000000" delay="1000" loss="0" unidirectional="0" />
+      <options bandwidth="100000000" delay="1000" loss="0" unidirectional="0" />
     </link>
     <link node1="4" node2="5">
       <iface1 id="1" name="eth1" mac="02:00:00:00:04:01" ip4="10.0.5.1" ip4_mask="30" />

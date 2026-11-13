@@ -16,11 +16,11 @@ e volta arrancam pelo serviço `StaticRoute`. Não existe ligação alternativa.
 | --- | --- | --- | --- |
 | PC — classificação | 10.0.1.1/30 (eth0) | 10.0.1.2/30 (eth0) | 100 Mbit/s |
 | Classificação — policiamento | 10.0.2.1/30 (eth1) | 10.0.2.2/30 (eth0) | 100 Mbit/s |
-| Policiamento — monitorização | 10.0.3.1/30 (eth1) | 10.0.3.2/30 (eth0) | 10 Mbit/s |
+| Policiamento — monitorização | 10.0.3.1/30 (eth1) | 10.0.3.2/30 (eth0) | 100 Mbit/s |
 | Monitorização — servidor | 10.0.4.1/30 (eth1) | 10.0.4.2/30 (eth0) | 100 Mbit/s |
 
 Todas as ligações têm atraso configurado de 1000 µs por sentido e perda
-configurada de 0%. O gargalo de 10 Mbit/s é aplicado pelo CORE.
+configurada de 0%. Todas as ligações têm capacidade de 100 Mbit/s.
 
 ## Executar
 
@@ -55,7 +55,7 @@ iperf3 -c 10.0.4.2 -u -b 15M -t 30
 
 ## Âmbito
 
-Esta é a topologia base com conectividade, rotas e gargalo. Os nomes identificam
+Esta é a topologia base com conectividade e rotas. Os nomes identificam
 as responsabilidades futuras: ainda não configura marcação DSCP, policers,
 agendamento por classe ou recolha automática de métricas. O limite da ligação
 no CORE não substitui a implementação da VNF de policiamento.
