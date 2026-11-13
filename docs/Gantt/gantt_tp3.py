@@ -28,7 +28,7 @@ CORES = {
 TAREFAS = [
     ("Topologia CORE + imagem Docker", "Planeamento e base",  1, 2, "feito"),
     ("Proposta + Gantt",               "Planeamento e base",  1, 2, "feito"),
-    ("Geradores de tráfego",           "Planeamento e base",  2, 2, "previsto"),
+    ("Geradores de tráfego",           "Planeamento e base",  2, 2, "feito"),
     ("VNF classificação (DSCP)",       "VNFs",                3, 1, "feito"),
     ("VNF controlo de acesso",         "VNFs",                3, 1, "previsto"),
     ("VNF policiamento (tc)",          "VNFs",                3, 2, "previsto"),
