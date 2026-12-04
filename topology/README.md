@@ -1,23 +1,24 @@
 # Topologia TP3 para CORE
 
 ```text
-pc -- vnf-classificacao -- vnf-policiamento -- vnf-monitorizacao -- servidor
+pc -- vnf-classificacao -- vnf-controlo-acesso -- vnf-policiamento -- vnf-monitorizacao -- servidor
 ```
 
 O [XML](./topologia.xml) usa o formato do leitor atual do CORE, com serviços
 personalizados através de `service_configurations/templates`. Versões antigas
 do CORE podem usar outro formato de serviços.
 
-Os extremos são nós nativos CORE; os três nós intermédios são Docker.
+Os extremos são nós nativos CORE; os quatro nós intermédios são Docker.
 Cada VNF tem duas interfaces e encaminha IPv4. As rotas estáticas de ida
 e volta arrancam pelo serviço `StaticRoute`. Não existe ligação alternativa.
 
 | Ligação | Endereço à esquerda | Endereço à direita | Capacidade |
 | --- | --- | --- | --- |
 | PC — classificação | 10.0.1.1/30 (eth0) | 10.0.1.2/30 (eth0) | 100 Mbit/s |
-| Classificação — policiamento | 10.0.2.1/30 (eth1) | 10.0.2.2/30 (eth0) | 100 Mbit/s |
-| Policiamento — monitorização | 10.0.3.1/30 (eth1) | 10.0.3.2/30 (eth0) | 100 Mbit/s |
-| Monitorização — servidor | 10.0.4.1/30 (eth1) | 10.0.4.2/30 (eth0) | 100 Mbit/s |
+| Classificação — controlo de acesso | 10.0.2.1/30 (eth1) | 10.0.2.2/30 (eth0) | 100 Mbit/s |
+| Controlo de acesso — policiamento | 10.0.3.1/30 (eth1) | 10.0.3.2/30 (eth0) | 100 Mbit/s |
+| Policiamento — monitorização | 10.0.4.1/30 (eth1) | 10.0.4.2/30 (eth0) | 100 Mbit/s |
+| Monitorização — servidor | 10.0.5.1/30 (eth1) | 10.0.5.2/30 (eth0) | 100 Mbit/s |
 
 Todas as ligações têm atraso configurado de 1000 µs por sentido e perda
 configurada de 0%. Todas as ligações têm capacidade de 100 Mbit/s.
@@ -37,7 +38,7 @@ configurada de 0%. Todas as ligações têm capacidade de 100 Mbit/s.
 5. Abrir um terminal no PC e testar:
 
    ```sh
-   ping -c 4 10.0.4.2
+   ping -c 4 10.0.5.2
    ```
 
 Para um teste de tráfego, instalar `iperf3` no host CORE se necessário
@@ -50,14 +51,14 @@ iperf3 -s
 No PC:
 
 ```sh
-iperf3 -c 10.0.4.2 -u -b 15M -t 30
+iperf3 -c 10.0.5.2 -u -b 15M -t 30
 ```
 
 ## Âmbito
 
-Esta é a topologia base com conectividade e rotas. Os nomes identificam
-as responsabilidades futuras: ainda não configura marcação DSCP, policers,
-agendamento por classe ou recolha automática de métricas. O limite da ligação
+Esta topologia configura conectividade, rotas e classificação DSCP no sentido
+PC → servidor (UDP/5001 → 46, UDP/5002 → 34, restante → 0). Ainda não configura
+regras de firewall, policers, agendamento por classe ou recolha automática de métricas. O limite da ligação
 no CORE não substitui a implementação da VNF de policiamento.
 
 Não substituir a disciplina de filas de `eth1` da VNF de policiamento sem
@@ -68,3 +69,5 @@ Não foi possível testar a execução neste ambiente, onde CORE e Docker não
 estão disponíveis para este ensaio.
 
 Referência do formato: [leitor/escritor XML oficial do CORE](https://github.com/coreemu/core/blob/master/daemon/core/xml/corexml.py).
+
+Testes isolados e simultâneos e validação DSCP: [guia de tráfego](../traffic/README.md).
