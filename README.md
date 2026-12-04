@@ -12,6 +12,9 @@
 ## Descrição
 Implementação de uma cadeia de VNFs (Classificador → Firewall → Policiador/Agendador → Monitor) numa topologia emulada, e avaliação do impacto em latência, jitter, throughput e perda de pacotes para tráfego VoIP, vídeo e best-effort.
 
+## Plano de trabalho
+O que falta fazer e a divisão pelos três: [docs/PLANO_TRABALHO.md](docs/PLANO_TRABALHO.md).
+
 ## Estrutura do repositório
 ```
 docs/            Proposta, relatório de progresso, relatório final, diagramas
