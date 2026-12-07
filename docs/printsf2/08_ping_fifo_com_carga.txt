@@ -1,0 +1,5 @@
+# Modo fifo (10 Mbit/s, uma so fila), com voz + video + bulk em simultaneo
+# Comando no pc: ping -c 20 10.0.5.2
+--- 10.0.5.2 ping statistics ---
+20 packets transmitted, 20 received, 0% packet loss, time 19039ms
+rtt min/avg/max/mdev = 88.730/106.885/129.831/11.308 ms
