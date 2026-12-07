@@ -1,0 +1,12 @@
+table inet qosi_firewall { # handle 6
+	chain forward { # handle 1
+		type filter hook forward priority filter; policy drop;
+		ct state invalid counter packets 0 bytes 0 drop comment "invalidos" # handle 2
+		iifname "eth0" oifname "eth1" ip saddr 10.0.1.1 ip daddr 10.0.5.2 ct state established,related counter packets 0 bytes 0 accept comment "ida estabelecida" # handle 3
+		iifname "eth1" oifname "eth0" ip saddr 10.0.5.2 ip daddr 10.0.1.1 ct state established,related counter packets 0 bytes 0 accept comment "respostas" # handle 4
+		iifname "eth0" oifname "eth1" ip saddr 10.0.1.1 ip daddr 10.0.5.2 udp dport { 5001, 5002 } counter packets 0 bytes 0 accept comment "voz e video" # handle 6
+		iifname "eth0" oifname "eth1" ip saddr 10.0.1.1 ip daddr 10.0.5.2 tcp dport { 5001, 5002, 5003 } ct state new counter packets 0 bytes 0 accept comment "controlo iperf3 e bulk" # handle 8
+		iifname "eth0" oifname "eth1" ip saddr 10.0.1.1 ip daddr 10.0.5.2 icmp type echo-request counter packets 0 bytes 0 accept comment "ping" # handle 9
+		counter packets 0 bytes 0 drop comment "nao autorizado" # handle 10
+	}
+}

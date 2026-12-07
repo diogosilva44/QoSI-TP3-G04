@@ -1,0 +1,23 @@
+#!/usr/sbin/nft -f
+# A transação substitui apenas as regras desta tabela e reinicia contadores.
+add table inet qosi_firewall
+flush table inet qosi_firewall
+
+table inet qosi_firewall {
+    chain forward {
+        type filter hook forward priority 0; policy drop;
+
+        ct state invalid counter drop comment "invalidos"
+
+        # Permissões limitadas aos extremos e às interfaces da cadeia.
+        iifname "eth0" oifname "eth1" ip saddr 10.0.1.1 ip daddr 10.0.5.2 ct state established,related counter accept comment "ida estabelecida"
+        iifname "eth1" oifname "eth0" ip saddr 10.0.5.2 ip daddr 10.0.1.1 ct state established,related counter accept comment "respostas"
+
+        iifname "eth0" oifname "eth1" ip saddr 10.0.1.1 ip daddr 10.0.5.2 udp dport { 5001, 5002 } counter accept comment "voz e video"
+        # iperf3 UDP também precisa de TCP na mesma porta para controlo.
+        iifname "eth0" oifname "eth1" ip saddr 10.0.1.1 ip daddr 10.0.5.2 tcp dport { 5001, 5002, 5003 } ct state new counter accept comment "controlo iperf3 e bulk"
+        iifname "eth0" oifname "eth1" ip saddr 10.0.1.1 ip daddr 10.0.5.2 icmp type echo-request counter accept comment "ping"
+
+        counter drop comment "nao autorizado"
+    }
+}
