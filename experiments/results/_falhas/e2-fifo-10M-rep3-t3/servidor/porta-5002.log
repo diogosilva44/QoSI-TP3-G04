@@ -1,0 +1,33 @@
+-----------------------------------------------------------
+Server listening on 5002
+-----------------------------------------------------------
+Accepted connection from 10.0.1.1, port 33408
+[  5] local 10.0.5.2 port 5002 connected to 10.0.1.1 port 57393
+[ ID] Interval           Transfer     Bitrate         Jitter    Lost/Total Datagrams
+[  5]   0.00-1.04   sec  0.00 Bytes  0.00 bits/sec  0.000 ms  0/0 (0%)  
+[  5]   1.04-4.47   sec  0.00 Bytes  0.00 bits/sec  0.000 ms  0/0 (0%)  
+[  5]   4.47-5.00   sec   236 KBytes  3.64 Mbits/sec  1.039 ms  0/201 (0%)  
+[  5]   5.00-6.00   sec   464 KBytes  3.81 Mbits/sec  1.628 ms  0/396 (0%)  
+[  5]   6.00-7.00   sec   486 KBytes  3.99 Mbits/sec  1.427 ms  4/419 (0.95%)  
+[  5]   7.00-8.00   sec   495 KBytes  4.05 Mbits/sec  1.260 ms  1/423 (0.24%)  
+[  5]   8.00-9.00   sec   485 KBytes  3.97 Mbits/sec  1.360 ms  0/414 (0%)  
+[  5]   9.00-10.00  sec   484 KBytes  3.97 Mbits/sec  1.554 ms  0/413 (0%)  
+[  5]  10.00-11.00  sec   484 KBytes  3.97 Mbits/sec  1.241 ms  0/413 (0%)  
+[  5]  11.00-12.00  sec   497 KBytes  4.07 Mbits/sec  1.271 ms  3/427 (0.7%)  
+[  5]  12.00-13.00  sec   479 KBytes  3.93 Mbits/sec  1.466 ms  0/409 (0%)  
+[  5]  13.00-14.00  sec   498 KBytes  4.08 Mbits/sec  1.065 ms  1/426 (0.23%)  
+[  5]  14.00-15.00  sec   484 KBytes  3.97 Mbits/sec  1.403 ms  0/413 (0%)  
+[  5]  15.00-16.00  sec   482 KBytes  3.94 Mbits/sec  1.399 ms  0/411 (0%)  
+[  5]  16.00-17.00  sec   484 KBytes  3.96 Mbits/sec  1.021 ms  1/414 (0.24%)  
+[  5]  17.00-18.00  sec   493 KBytes  4.04 Mbits/sec  1.097 ms  5/426 (1.2%)  
+[  5]  18.00-19.00  sec   478 KBytes  3.91 Mbits/sec  1.180 ms  0/408 (0%)  
+[  5]  19.00-34.49  sec   267 KBytes   141 Kbits/sec  936.078 ms  0/228 (0%)  
+[  5]  34.49-83.82  sec  43.4 KBytes  7.20 Kbits/sec  86.943 ms  0/37 (0%)  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Jitter    Lost/Total Datagrams
+[SUM]  0.0-83.8 sec  7 datagrams received out-of-order
+[  5]   0.00-83.82  sec  7.17 MBytes   717 Kbits/sec  86.943 ms  15/6278 (0.24%)  receiver
+iperf3: interrupt - the server has terminated
+-----------------------------------------------------------
+Server listening on 5002
+-----------------------------------------------------------

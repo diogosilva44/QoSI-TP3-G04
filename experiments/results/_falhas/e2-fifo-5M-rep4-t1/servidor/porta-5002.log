@@ -1,0 +1,14 @@
+iperf3: interrupt - the server has terminated
+-----------------------------------------------------------
+Server listening on 5002
+-----------------------------------------------------------
+Accepted connection from 10.0.1.1, port 41284
+[  5] local 10.0.5.2 port 5002 connected to 10.0.1.1 port 34907
+[ ID] Interval           Transfer     Bitrate         Jitter    Lost/Total Datagrams
+[  5]   0.00-1.00   sec   463 KBytes  3.79 Mbits/sec  0.426 ms  0/395 (0%)  
+[  5]   1.00-2.00   sec   488 KBytes  3.99 Mbits/sec  0.434 ms  0/416 (0%)  
+[  5]   2.00-3.00   sec   489 KBytes  4.01 Mbits/sec  0.466 ms  0/417 (0%)  
+[  5]   3.00-3.57   sec   186 KBytes  2.67 Mbits/sec  1.175 ms  0/159 (0%)  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Jitter    Lost/Total Datagrams
+[  5]   0.00-3.57   sec  1.59 MBytes  3.73 Mbits/sec  1.175 ms  0/1387 (0%)  receiver

@@ -1,0 +1,32 @@
+-----------------------------------------------------------
+Server listening on 5001
+-----------------------------------------------------------
+Accepted connection from 10.0.1.1, port 40040
+[  5] local 10.0.5.2 port 5001 connected to 10.0.1.1 port 41744
+[ ID] Interval           Transfer     Bitrate         Jitter    Lost/Total Datagrams
+[  5]   0.00-1.04   sec  0.00 Bytes  0.00 bits/sec  0.000 ms  0/0 (0%)  
+[  5]   1.04-4.47   sec  0.00 Bytes  0.00 bits/sec  0.000 ms  0/0 (0%)  
+[  5]   4.47-5.00   sec  3.75 KBytes  58.3 Kbits/sec  2.712 ms  0/24 (0%)  
+[  5]   5.00-6.00   sec  7.50 KBytes  61.4 Kbits/sec  1.856 ms  0/48 (0%)  
+[  5]   6.00-7.00   sec  7.66 KBytes  62.7 Kbits/sec  1.191 ms  1/50 (2%)  
+[  5]   7.00-8.00   sec  7.81 KBytes  64.0 Kbits/sec  1.817 ms  1/51 (2%)  
+[  5]   8.00-9.00   sec  7.81 KBytes  64.0 Kbits/sec  1.723 ms  0/50 (0%)  
+[  5]   9.00-10.00  sec  7.66 KBytes  62.7 Kbits/sec  1.248 ms  0/49 (0%)  
+[  5]  10.00-11.00  sec  7.81 KBytes  64.0 Kbits/sec  1.380 ms  0/50 (0%)  
+[  5]  11.00-12.00  sec  7.81 KBytes  64.0 Kbits/sec  1.178 ms  1/51 (2%)  
+[  5]  12.00-13.00  sec  7.66 KBytes  62.7 Kbits/sec  1.245 ms  0/49 (0%)  
+[  5]  13.00-14.00  sec  7.97 KBytes  65.3 Kbits/sec  1.742 ms  0/51 (0%)  
+[  5]  14.00-15.00  sec  7.81 KBytes  64.0 Kbits/sec  1.466 ms  0/50 (0%)  
+[  5]  15.00-16.00  sec  7.66 KBytes  62.7 Kbits/sec  1.574 ms  0/49 (0%)  
+[  5]  16.00-17.00  sec  7.81 KBytes  64.0 Kbits/sec  1.568 ms  0/50 (0%)  
+[  5]  17.00-18.00  sec  7.81 KBytes  64.0 Kbits/sec  1.914 ms  1/51 (2%)  
+[  5]  18.00-19.00  sec  7.66 KBytes  62.7 Kbits/sec  1.221 ms  0/49 (0%)  
+[  5]  19.00-34.49  sec  4.38 KBytes  2.31 Kbits/sec  936.643 ms  0/28 (0%)  
+[  5]  34.49-34.75  sec   640 Bytes  20.1 Kbits/sec  724.295 ms  0/4 (0%)  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Jitter    Lost/Total Datagrams
+[  5]   0.00-34.75  sec   117 KBytes  27.6 Kbits/sec  724.295 ms  4/754 (0.53%)  receiver
+iperf3: interrupt - the server has terminated
+-----------------------------------------------------------
+Server listening on 5001
+-----------------------------------------------------------

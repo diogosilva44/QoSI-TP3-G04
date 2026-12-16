@@ -1,0 +1,11 @@
+cenario=e2
+modo=qos
+gargalo_mbit=5
+repeticao=3
+dur_s=30
+voz=64K
+video=4M
+bulk=0
+video_pct=50
+icmp_exc=1
+inicio_utc=2026-12-16T17:20:01Z
