@@ -1,0 +1,6 @@
+-N QOSI_CLASS
+-A QOSI_CLASS -p icmp -m dscp --dscp 0x2e -j RETURN
+-A QOSI_CLASS -p icmp -m dscp --dscp 0x22 -j RETURN
+-A QOSI_CLASS -j DSCP --set-dscp 0x00
+-A QOSI_CLASS -p udp -m udp --dport 5001 -j DSCP --set-dscp 0x2e
+-A QOSI_CLASS -p udp -m udp --dport 5002 -j DSCP --set-dscp 0x22

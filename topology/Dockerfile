@@ -13,4 +13,5 @@ RUN sed -i 's|http://security.ubuntu.com/ubuntu|http://archive.ubuntu.com/ubuntu
 COPY vnfs/classifier/classificacao.sh /opt/qosi/classifier/classificacao.sh
 COPY vnfs/firewall/firewall.sh vnfs/firewall/firewall.nft /opt/qosi/firewall/
 COPY vnfs/policer/policer.sh /opt/qosi/policer/policer.sh
+COPY vnfs/monitor/monitor.sh /opt/qosi/monitor/monitor.sh
 CMD ["/bin/bash"]

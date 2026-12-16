@@ -25,7 +25,7 @@ pc ── Classificação ── Controlo de acesso ── Policiamento ── M
 | Classificação: DSCP 46 (EF) para voz, 34 (AF41) para vídeo, 0 (BE) para o resto | iptables (`mangle`) | Feita e validada com `tcpdump` |
 | Controlo de acesso | nftables | Ativo no arranque |
 | Policiamento e agendamento | tc (HTB e token bucket) | Arranque em QoS a 10 Mbit/s, voz policiada a 270 kbit/s |
-| Monitorização | Prometheus + Grafana | Em curso |
+| Monitorização | Prometheus + Grafana | Sonda automática, exportador e serviços no host |
 
 | Tráfego | Protocolo / porta | Classe |
 |---|---|---|
@@ -40,7 +40,31 @@ pc ── Classificação ── Controlo de acesso ── Policiamento ── M
 - iperf3, tcpdump e tc (iproute2)
 - Prometheus + Grafana (para a monitorização)
 
-## Arranque rápido
+## Instalação e execução integrada
+
+Na raiz do repositório, em Ubuntu 24.04 com [CORE instalado](https://coreemu.github.io/core/install.html),
+executar `bash scripts/setup.sh`. O script instala as ferramentas, constrói a imagem
+e descarrega o Prometheus e o Grafana. Se o Docker já estiver instalado, confirmar
+que o serviço está ativo e que `docker compose version` funciona.
+
+Iniciar `sudo core-daemon` se o serviço ainda não estiver ativo. Abrir `core-gui`
+noutro terminal, carregar `topology/topologia.xml` e iniciar uma sessão nova.
+Para acompanhar a sessão, executar no host `bash scripts/run_all.sh`.
+Para iniciar também uma experiência de 30 segundos, usar em alternativa
+
+```bash
+bash scripts/run_all.sh demo qos 10 1
+```
+
+Usar um número de repetição novo em cada corrida. O ensaio gere os seus próprios
+servidores iperf3 e substitui o perfil inicial do policiador. Consultar o
+[guia de experiências](experiments/README.md) para os parâmetros.
+O [Grafana](http://127.0.0.1:3000) pode demorar alguns segundos a abrir.
+Ctrl+C termina o exportador. Para parar os serviços de apoio, executar
+`sudo docker compose -f orchestration/docker-compose.yml down`.
+Os dados dos volumes ficam guardados.
+
+## Alternativa manual para testar o tráfego
 1. Construir a imagem das VNFs, na máquina onde corre o daemon do CORE:
    ```bash
    sudo docker build -f topology/Dockerfile -t qosi-vnf:tp3 .

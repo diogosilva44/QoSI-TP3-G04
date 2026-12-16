@@ -1,0 +1,7 @@
+inicio_utc=2026-12-16T19:03:15Z
+modo=todos
+servidor=10.0.5.2
+duracao_s=15
+voz_rate=64K
+video_rate=4M
+bulk_rate=8M

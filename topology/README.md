@@ -24,7 +24,7 @@ e volta arrancam pelo serviço `StaticRoute`. Não existe ligação alternativa.
 | Monitorização — servidor | 10.0.5.1/30 (eth1) | 10.0.5.2/30 (eth0) | 100 Mbit/s |
 
 Todas as ligações têm capacidade de 100 Mbit/s, atraso configurado de 1000 µs
-por sentido e perda configurada de 0%.
+por sentido, filas de 100 pacotes e perda configurada de 0%.
 
 ## Executar
 
@@ -60,7 +60,7 @@ arrancados outra vez no `servidor`.
   e restante tráfego com DSCP 0, exceto ICMP já marcado com 46 ou 34.
 - A [firewall](../vnfs/firewall/README.md) aplica as regras antes de ativar o encaminhamento no nó 6.
 - O [policiador](../vnfs/policer/README.md) configura HTB a 10 Mbit/s e policia a voz a 270 kbit/s no nó 3.
-- A monitorização com Prometheus e Grafana continua por integrar.
+- O nó 4 aplica a [sonda](../vnfs/monitor/README.md). O exportador e os serviços de visualização correm no host.
 
 ## Confirmar o arranque
 

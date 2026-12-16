@@ -1,0 +1,1 @@
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"qosi_alvo_up","alvo":"monitor","instance":"127.0.0.1:9101","job":"qosi-vnfs"},"value":[1797447931.251,"1"]},{"metric":{"__name__":"qosi_alvo_up","alvo":"policer","instance":"127.0.0.1:9101","job":"qosi-vnfs"},"value":[1797447931.251,"1"]}]}}

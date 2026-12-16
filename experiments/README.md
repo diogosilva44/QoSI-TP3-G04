@@ -73,3 +73,28 @@ A garantia da classe de vídeo tem de cobrir o que ele envia (4 Mbit/s mais cabe
 - `fifo` a 10 Mbit/s tem só 2 repetições (a terceira falhou 6 vezes seguidas).
 - Cada ponto tem 1 a 3 repetições, por isso os valores são indicativos (sem intervalos de confiança).
 - Foram feitas as experiências E2 e B4; as restantes da matriz (E1, E3, E4, E5) ficaram por fazer.
+
+
+## Diagnóstico das filas e integração
+
+As pastas [integracao-01](results/integracao-01/) e [integracao-02](results/integracao-02/)
+registam duas corridas de 15 s com voz a 64 kbit/s, vídeo a 4 Mbit/s e bulk TCP a
+8 Mbit/s. Para isolar as filas do CORE, a saída do policiador usou temporariamente
+netem a 100 Mbit/s com 1 ms, tal como os outros saltos. No fim foi reposto o perfil
+QoS de 10 Mbit/s com policiamento da voz a 270 kbit/s.
+
+| Limite netem | Novos descartes no PC | Novos descartes no classificador | Perdas voz | Perdas vídeo |
+|---|---:|---:|---:|---:|
+| 17 pacotes | 3 | 25 | 0/750 | 2/6250 |
+| 100 pacotes | 0 | 0 | 0/750 | 0/6250 |
+
+Os descartes são diferenças entre fim.txt e inicio.txt. Os contadores de
+netem são cumulativos e incluem TCP. Uma corrida por configuração apoia
+a escolha de 100 pacotes no XML, mas não permite atribuir todas as perdas
+históricas às filas. Os resultados E2 anteriores usam a configuração anterior.
+
+Na primeira pasta, comparar antes.txt e apos-bloqueio.txt com porta5004.txt.
+A tentativa TCP expirou com código 124, o servidor estava à escuta e a regra
+de bloqueio contou mais quatro pacotes. A sonda foi aplicada manualmente na
+sessão existente. Os ficheiros 9090-query.json, 3000-health.json e 3000-search.json
+na segunda pasta registam a leitura dos dois alvos e o dashboard do Grafana.
