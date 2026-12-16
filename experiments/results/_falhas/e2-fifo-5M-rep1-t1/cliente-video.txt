@@ -1,1 +1,0 @@
-Resultados: /home/core/Desktop/QoSI-TP3-G04/experiments/results/e2/fifo-5M/rep-1/iperf-video

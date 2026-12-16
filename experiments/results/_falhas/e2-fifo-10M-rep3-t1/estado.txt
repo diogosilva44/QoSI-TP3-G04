@@ -1,2 +1,0 @@
-clientes_iperf=encravado
-dados_servidores=erro

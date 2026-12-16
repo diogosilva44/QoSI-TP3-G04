@@ -1,0 +1,5 @@
+experiments/results/_falhas/
+experiments/results/teste/
+__pycache__/
+*.save
+*.save.*

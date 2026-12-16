@@ -1,1 +1,0 @@
-fifo: 20 Mbit/s, uma fila de 100 pacotes, sem distinguir classes.

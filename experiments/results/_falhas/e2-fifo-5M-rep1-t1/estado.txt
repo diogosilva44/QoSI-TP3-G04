@@ -1,2 +1,0 @@
-clientes_iperf=erro
-dados_servidores=erro
