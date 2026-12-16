@@ -25,7 +25,7 @@ pc ── Classificação ── Controlo de acesso ── Policiamento ── M
 | Classificação: DSCP 46 (EF) para voz, 34 (AF41) para vídeo, 0 (BE) para o resto | iptables (`mangle`) | Feita e validada com `tcpdump` |
 | Controlo de acesso | nftables | Em curso |
 | Policiamento e agendamento | tc (HTB e token bucket) | Em curso |
-| Monitorização | Prometheus + Grafana | Em curso |
+| Monitorização: sonda por classe DSCP e estado das filas do policer ([detalhes](vnfs/monitor/README.md)) | nftables + Prometheus + Grafana | Feita e validada no CORE |
 
 | Tráfego | Protocolo / porta | Classe |
 |---|---|---|
