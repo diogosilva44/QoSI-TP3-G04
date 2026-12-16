@@ -72,7 +72,33 @@ A garantia da classe de vídeo tem de cobrir o que ele envia (4 Mbit/s mais cabe
 - Cerca de metade das corridas falhava por o `iperf3` terminar os clientes UDP cedo (`control socket has closed unexpectedly`); a causa não foi identificada. O `run.sh` deteta a falha pelos logs dos servidores e o `run_e2.sh` repete a corrida.
 - `fifo` a 10 Mbit/s tem só 2 repetições (a terceira falhou 6 vezes seguidas).
 - Cada ponto tem 1 a 3 repetições, por isso os valores são indicativos (sem intervalos de confiança).
-- Foram feitas as experiências E2 e B4; as restantes da matriz (E1, E3, E4, E5) ficaram por fazer.
+- Foram feitas as experiências E2, E3 e B4; as restantes da matriz (E1, E4 e E5 a 10 Mbit/s) ficaram por fazer; o E5 a 5 Mbit/s corresponde ao B4.
+
+## Resultados do E3: bulk com carga crescente (`results/e3-<carga>/`, 10 Mbit/s)
+
+`run_e3.sh` corre `fifo` e `qos` com a voz (64 kbit/s) e o vídeo (4 Mbit/s) constantes e o bulk a 1M, 3M, 5M, 8M e sem limite (`BULK_RATE`). Média das repetições (2 por ponto, 1 nos 8M); tabelas completas, com desvio-padrão, em `results/e3-*/tabela.csv`.
+
+| Bulk oferecido | Modo | Reps | Bulk (Mbit/s) | RTT voz EF (ms) | RTT bulk (ms) | Jitter voz (ms) |
+|---|---|---|---|---|---|---|
+| 1M | fifo | 2 | 1,03 | 18,0 | 18,3 | 3,16 |
+| 1M | qos | 2 | 1,01 | 12,1 | 19,5 | 0,60 |
+| 3M | fifo | 2 | 3,00 | 27,8 | 27,3 | 4,45 |
+| 3M | qos | 2 | 3,00 | 12,3 | 30,0 | 0,74 |
+| 5M | fifo | 2 | 5,01 | 35,2 | 35,5 | 6,64 |
+| 5M | qos | 2 | 5,00 | 13,3 | 42,4 | 0,92 |
+| 8M | fifo | 1 | 5,51 | 101,1 | 101,0 | 1,50 |
+| 8M | qos | 1 | 5,51 | 13,3 | 188,0 | 0,86 |
+| sem limite | fifo | 2 | 5,52 | 99,2 | 98,8 | 1,46 |
+| sem limite | qos | 2 | 5,38 | 15,5 | 186,1 | 1,47 |
+
+Leitura:
+
+- Em `fifo` a latência sobe para todas as classes com a carga (18, 28, 35 e cerca de 100 ms); em `qos` a voz e o vídeo ficam entre 12 e 16 ms e só o bulk paga a fila (cerca de 187 ms contra 100 ms em `fifo`).
+- O ponto de saturação está perto de 5,5 Mbit/s de bulk (10 Mbit/s menos o vídeo e a voz): a partir daí o bulk não passa de 5,5 Mbit/s, por isso 8M e sem limite dão o mesmo.
+- Com o link livre (1M) a QoS quase não se nota; o ganho aparece com a carga.
+- O jitter da voz em `fifo` sobe até aos 5M e desce em saturação (hipótese, não confirmada: abaixo da saturação a fila oscila, acima fica cheia e constante); em `qos` fica abaixo de 1 ms, e a 1,5 ms nos 8M e sem limite.
+- Cuidado com o 1M em `fifo`: as perdas de voz e de vídeo têm desvio-padrão maior do que a média (uma das duas repetições é atípica), por isso não se deve interpretar esse ponto.
+- Falhas do `iperf3`: 13 em 31 tentativas, quase todas nos 8M (9 em 11). Por isso `fifo` a 8M só tem a rep 2 e `qos` a 8M só tem a rep 1.
 
 
 ## Diagnóstico das filas e integração
