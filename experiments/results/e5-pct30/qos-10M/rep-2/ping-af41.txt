@@ -1,0 +1,42 @@
+PING 10.0.5.2 (10.0.5.2) 56(84) bytes of data.
+64 bytes from 10.0.5.2: icmp_seq=2 ttl=60 time=324 ms
+64 bytes from 10.0.5.2: icmp_seq=6 ttl=60 time=320 ms
+64 bytes from 10.0.5.2: icmp_seq=7 ttl=60 time=318 ms
+64 bytes from 10.0.5.2: icmp_seq=11 ttl=60 time=320 ms
+64 bytes from 10.0.5.2: icmp_seq=12 ttl=60 time=315 ms
+64 bytes from 10.0.5.2: icmp_seq=13 ttl=60 time=318 ms
+64 bytes from 10.0.5.2: icmp_seq=14 ttl=60 time=315 ms
+64 bytes from 10.0.5.2: icmp_seq=15 ttl=60 time=319 ms
+64 bytes from 10.0.5.2: icmp_seq=16 ttl=60 time=316 ms
+64 bytes from 10.0.5.2: icmp_seq=18 ttl=60 time=319 ms
+64 bytes from 10.0.5.2: icmp_seq=20 ttl=60 time=320 ms
+64 bytes from 10.0.5.2: icmp_seq=22 ttl=60 time=318 ms
+64 bytes from 10.0.5.2: icmp_seq=25 ttl=60 time=321 ms
+64 bytes from 10.0.5.2: icmp_seq=26 ttl=60 time=316 ms
+64 bytes from 10.0.5.2: icmp_seq=29 ttl=60 time=320 ms
+64 bytes from 10.0.5.2: icmp_seq=31 ttl=60 time=319 ms
+64 bytes from 10.0.5.2: icmp_seq=34 ttl=60 time=324 ms
+64 bytes from 10.0.5.2: icmp_seq=40 ttl=60 time=320 ms
+64 bytes from 10.0.5.2: icmp_seq=41 ttl=60 time=319 ms
+64 bytes from 10.0.5.2: icmp_seq=43 ttl=60 time=316 ms
+64 bytes from 10.0.5.2: icmp_seq=52 ttl=60 time=319 ms
+64 bytes from 10.0.5.2: icmp_seq=53 ttl=60 time=319 ms
+64 bytes from 10.0.5.2: icmp_seq=59 ttl=60 time=320 ms
+64 bytes from 10.0.5.2: icmp_seq=62 ttl=60 time=320 ms
+64 bytes from 10.0.5.2: icmp_seq=64 ttl=60 time=320 ms
+64 bytes from 10.0.5.2: icmp_seq=65 ttl=60 time=317 ms
+64 bytes from 10.0.5.2: icmp_seq=71 ttl=60 time=321 ms
+64 bytes from 10.0.5.2: icmp_seq=75 ttl=60 time=318 ms
+64 bytes from 10.0.5.2: icmp_seq=76 ttl=60 time=318 ms
+64 bytes from 10.0.5.2: icmp_seq=77 ttl=60 time=315 ms
+64 bytes from 10.0.5.2: icmp_seq=78 ttl=60 time=320 ms
+64 bytes from 10.0.5.2: icmp_seq=80 ttl=60 time=319 ms
+64 bytes from 10.0.5.2: icmp_seq=81 ttl=60 time=319 ms
+64 bytes from 10.0.5.2: icmp_seq=91 ttl=60 time=323 ms
+64 bytes from 10.0.5.2: icmp_seq=95 ttl=60 time=319 ms
+64 bytes from 10.0.5.2: icmp_seq=96 ttl=60 time=318 ms
+64 bytes from 10.0.5.2: icmp_seq=99 ttl=60 time=320 ms
+
+--- 10.0.5.2 ping statistics ---
+100 packets transmitted, 37 received, 63% packet loss, time 20275ms
+rtt min/avg/max/mdev = 314.643/318.969/324.041/2.094 ms, pipe 2
