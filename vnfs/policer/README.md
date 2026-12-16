@@ -75,3 +75,23 @@ sudo docker exec vnf-policiamento tc filter show dev eth1
 - A configuração `tc` vive no contentor e **perde-se** quando a sessão do CORE é reiniciada (os contentores são recriados). É preciso voltar a correr o script.
 - Os contadores de `tc -s` são cumulativos desde que a classe foi criada. Para medir uma corrida, tira uma fotografia antes e outra depois e subtrai, ou volta a correr o script para os pôr a zero.
 - O `ping` normal (ICMP, DSCP 0) cai na classe do bulk. Para medir o atraso da classe da voz é preciso um ping marcado (`ping -Q 0xb8`), e o classificador tem de deixar passar o DSCP do ICMP (exceção que não está ligada por omissão).
+
+## Dimensionamento do vídeo: `VIDEO_PCT` (B4)
+
+`VIDEO_PCT` é a percentagem do gargalo garantida (`rate`) à classe do vídeo; o bulk fica com o resto (menos os 300 kbit/s da voz). Por omissão é 50, o que chega a 10 e 20 Mbit/s (5 e 10 Mbit/s garantidos para 4 Mbit/s de vídeo), mas **não a 5 Mbit/s**: 2,5 Mbit/s de garantia para 4 Mbit/s enviados dão 34% de perdas no vídeo e 378 ms de latência.
+
+A garantia tem de cobrir o débito enviado mais cabeçalhos (cerca de 4,15 Mbit/s no fio). A 5 Mbit/s, medido com `DUR=30`:
+
+| `VIDEO_PCT` | Vídeo | Perdas | RTT AF41 | Bulk |
+|---|---|---|---|---|
+| 50 | 2,63 Mbit/s | 34,4% | 378 ms | 2,10 Mbit/s |
+| 70 | 3,59 Mbit/s | 10,0% | 275 ms | 1,15 Mbit/s |
+| 80 | 4,00 Mbit/s | 0% | 14 ms | 0,74 Mbit/s |
+| **85** | 4,00 Mbit/s | 0% | 12 ms | 0,70 Mbit/s |
+| 90 | 4,00 Mbit/s | 0% | 14 ms | 0,68 Mbit/s |
+
+Recomendado a 5 Mbit/s: `VIDEO_PCT=85` (custo: o bulk fica com cerca de 0,7 Mbit/s).
+
+    sudo docker exec -i -e VIDEO_PCT=85 vnf-policiamento bash -s -- qos 5 < vnfs/policer/policer.sh
+
+Dados e método em `experiments/README.md`.
