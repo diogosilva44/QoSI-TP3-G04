@@ -74,7 +74,7 @@ sudo docker exec vnf-policiamento tc filter show dev eth1
 - A comparação válida é sempre entre `fifo` e `qos` **com o mesmo `G`**.
 - A configuração `tc` vive no contentor e **perde-se** quando a sessão do CORE é reiniciada (os contentores são recriados). É preciso voltar a correr o script.
 - Os contadores de `tc -s` são cumulativos desde que a classe foi criada. Para medir uma corrida, tira uma fotografia antes e outra depois e subtrai, ou volta a correr o script para os pôr a zero.
-- O `ping` normal (ICMP, DSCP 0) cai na classe do bulk. Para medir o atraso da classe da voz é preciso um ping marcado (`ping -Q 0xb8`), e o classificador tem de deixar passar o DSCP do ICMP (exceção que não está ligada por omissão).
+- O `ping` normal (ICMP, DSCP 0) cai na classe do bulk. Para medir o atraso da classe da voz é preciso um ping marcado (`ping -Q 0xb8`), e o classificador tem de deixar passar o DSCP do ICMP (exceção permanente para DSCP 46/34, ligada por omissão).
 
 ## Dimensionamento do vídeo: `VIDEO_PCT` (B4)
 

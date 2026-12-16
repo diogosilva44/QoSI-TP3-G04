@@ -9,7 +9,7 @@
 #   DUR=30                duracao da voz e do video, em segundos (minimo 20)
 #   VOZ_RATE=64K VIDEO_RATE=4M BULK_RATE=0   debitos (valores da proposta; 0 = TCP sem limite)
 #   VIDEO_PCT=50          percentagem do gargalo reservada ao video (modo qos)
-#   ICMP_EXC=1            1 = o classificador preserva o DSCP do ICMP (medir latencia por classe)
+#   ICMP_EXC=1            1 = preserva apenas DSCP 46/34 do ICMP (medir latencia por classe)
 #   DEST=10.0.5.2         destino dos fluxos
 #
 # Cronologia: voz e video a 0 s; bulk de 3 s a DUR-3 s; pings de 5 s a DUR-5 s.
@@ -69,11 +69,10 @@ echo ">> gargalo: $MODO a $G Mbit/s"
 sudo docker exec -i -e VIDEO_PCT="$VIDEO_PCT" vnf-policiamento bash -s -- "$MODO" "$G" \
     < "$REPO/vnfs/policer/policer.sh" | tee "$OUT/policer.txt"
 
-# 2. Excecao do ICMP no classificador (so se ainda nao existir)
-if [[ "$ICMP_EXC" == 1 ]]; then
-    sudo docker exec vnf-classificacao bash -c \
-      'iptables -t mangle -C QOSI_CLASS -p icmp -j RETURN 2>/dev/null || iptables -t mangle -I QOSI_CLASS 1 -p icmp -j RETURN'
-fi
+# 2. Reaplicar o classificador comum: elimina também a antiga exceção ICMP geral.
+# ICMP_EXC=1 preserva só 46/34; 0 repõe todas as marcas ICMP a zero.
+sudo docker exec -i -e ICMP_EXC="$ICMP_EXC" vnf-classificacao bash -s \
+    < "$REPO/scripts/classificacao.sh"
 
 # 3. Servidores iperf3 no no "servidor", em segundo plano, com logs novos
 echo ">> servidores"
