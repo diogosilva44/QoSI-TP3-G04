@@ -1,7 +1,8 @@
 # VNF de classificação
 
-As regras estão em `scripts/classificacao.sh` e no arranque do nó 2 em
-`topology/topologia.xml`. Atuam no sentido PC → servidor, eth0 → eth1.
+As regras estão apenas em `vnfs/classifier/classificacao.sh`. O Dockerfile copia
+o script para `/opt/qosi/classifier/classificacao.sh` e o arranque do nó 2 em
+`topology/topologia.xml` chama esse ficheiro. Atuam no sentido PC → servidor, eth0 → eth1.
 
 - UDP/5001: DSCP 46 (EF).
 - UDP/5002: DSCP 34 (AF41).
@@ -14,12 +15,19 @@ normais como prioritários e não dá permissões adicionais na firewall.
 A partir da raiz do repositório, para atualizar uma sessão já ativa:
 
 ```bash
-sudo docker exec -i vnf-classificacao bash -s < scripts/classificacao.sh
+sudo docker exec -i vnf-classificacao bash -s < vnfs/classifier/classificacao.sh
 sudo docker exec vnf-classificacao iptables -t mangle -nvL QOSI_CLASS
 ```
 
-Novas sessões recebem a exceção pelo XML atualizado (reabrir esse ficheiro no
-CORE). Não é necessário reconstruir a imagem para esta alteração.
+Para novas sessões, reconstruir primeiro a imagem a partir da raiz do repositório:
+
+```bash
+sudo docker build -f topology/Dockerfile -t qosi-vnf:tp3 .
+```
+
+Depois reabrir `topology/topologia.xml` no CORE e iniciar a sessão. A imagem antiga
+não contém o script e não funciona com este XML. A reconstrução não atualiza os
+contentores já ativos; reiniciar a sessão para usar a imagem nova.
 O script pode ser reaplicado: recria as regras sem duplicar o salto FORWARD e
 reinicia os contadores. Remove também a exceção geral criada por versões antigas
 de `experiments/run.sh`. As ligações conntrack não são alteradas.

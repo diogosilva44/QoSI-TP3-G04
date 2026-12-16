@@ -36,7 +36,7 @@ Cada nó deve aparecer com `ok`, e `ping -c 4 10.0.5.2` no `pc` deve passar.
    sudo docker ps --format '{{.Names}}'
    ```
    Se forem outros, usar `MONITOR=... POLICER=...` no passo 3.
-2. Aplicar a sonda. Tem de ser feito sempre que a sessão do CORE é reiniciada:
+2. O XML aplica a sonda automaticamente. Para reiniciar os contadores manualmente, executar
    ```bash
    sudo docker exec -i vnf-monitorizacao bash -s -- apply < vnfs/monitor/monitor.sh
    ```
@@ -91,7 +91,7 @@ As classes do policer seguem o `policer.sh`. No modo `qos`, `1:10`, `1:20` e `1:
 
 - Só mede o sentido `pc` → `servidor`, que é onde estão a marcação e o gargalo.
 - O jitter e o RTT não vêm daqui: vêm do `iperf3` e do `ping`, e são tratados na análise das experiências.
-- A sonda e a configuração `tc` perdem-se quando a sessão do CORE é reiniciada. É preciso voltar a aplicar ambas.
+- A sonda e a configuração `tc` perdem-se quando a sessão do CORE é reiniciada. O XML repõe automaticamente a sonda e o perfil QoS de 10 Mbit/s.
 - Os pings marcados (`ping -Q 0xb8` e `-Q 0x88`) mantêm o DSCP por causa da exceção ICMP do classificador, por isso a sonda conta-os como `voz` e `video`. Num ensaio com esses pings, os contadores dessas classes dão um pouco mais do que o `iperf3`.
 - O exportador lê o texto de `tc -s class show`, porque em várias versões do `iproute2` o `-j` não tem efeito nesse comando.
 
@@ -133,3 +133,5 @@ Num *namespace* de rede local com o `policer.sh qos 10` e a sonda, com 3 s de vo
 - a passagem para `fifo` foi detetada, e sem a sonda o exportador marcou `qosi_alvo_up{alvo="monitor"} 0` sem falhar.
 
 A leitura do `tc` também foi validada com a saída real do CORE em [`docs/printsf2/15_tc_bulk_sozinho.txt`](../../docs/printsf2/15_tc_bulk_sozinho.txt).
+
+A leitura dos dois alvos pelo Prometheus e o carregamento do dashboard Grafana foram verificados na [sessão CORE](../../experiments/results/integracao-02/).

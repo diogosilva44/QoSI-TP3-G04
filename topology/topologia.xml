@@ -43,27 +43,27 @@
     <link node1="1" node2="2">
       <iface1 id="0" name="eth0" mac="02:00:00:00:01:00" ip4="10.0.1.1" ip4_mask="30" />
       <iface2 id="0" name="eth0" mac="02:00:00:00:02:00" ip4="10.0.1.2" ip4_mask="30" />
-      <options bandwidth="100000000" delay="1000" loss="0" unidirectional="0" />
+      <options bandwidth="100000000" buffer="100" delay="1000" loss="0" unidirectional="0" />
     </link>
     <link node1="2" node2="6">
       <iface1 id="1" name="eth1" mac="02:00:00:00:02:01" ip4="10.0.2.1" ip4_mask="30" />
       <iface2 id="0" name="eth0" mac="02:00:00:00:06:00" ip4="10.0.2.2" ip4_mask="30" />
-      <options bandwidth="100000000" delay="1000" loss="0" unidirectional="0" />
+      <options bandwidth="100000000" buffer="100" delay="1000" loss="0" unidirectional="0" />
     </link>
     <link node1="6" node2="3">
       <iface1 id="1" name="eth1" mac="02:00:00:00:06:01" ip4="10.0.3.1" ip4_mask="30" />
       <iface2 id="0" name="eth0" mac="02:00:00:00:03:00" ip4="10.0.3.2" ip4_mask="30" />
-      <options bandwidth="100000000" delay="1000" loss="0" unidirectional="0" />
+      <options bandwidth="100000000" buffer="100" delay="1000" loss="0" unidirectional="0" />
     </link>
     <link node1="3" node2="4">
       <iface1 id="1" name="eth1" mac="02:00:00:00:03:01" ip4="10.0.4.1" ip4_mask="30" />
       <iface2 id="0" name="eth0" mac="02:00:00:00:04:00" ip4="10.0.4.2" ip4_mask="30" />
-      <options bandwidth="100000000" delay="1000" loss="0" unidirectional="0" />
+      <options bandwidth="100000000" buffer="100" delay="1000" loss="0" unidirectional="0" />
     </link>
     <link node1="4" node2="5">
       <iface1 id="1" name="eth1" mac="02:00:00:00:04:01" ip4="10.0.5.1" ip4_mask="30" />
       <iface2 id="0" name="eth0" mac="02:00:00:00:05:00" ip4="10.0.5.2" ip4_mask="30" />
-      <options bandwidth="100000000" delay="1000" loss="0" unidirectional="0" />
+      <options bandwidth="100000000" buffer="100" delay="1000" loss="0" unidirectional="0" />
     </link>
   </links>
   <service_configurations>
@@ -87,17 +87,8 @@ sysctl -w net.ipv4.conf.eth1.rp_filter=0
 ip route replace 10.0.3.0/30 via 10.0.2.2 dev eth1
 ip route replace 10.0.4.0/30 via 10.0.2.2 dev eth1
 ip route replace 10.0.5.0/30 via 10.0.2.2 dev eth1
-# Classificacao IPv4 no sentido PC -&gt; servidor
-iptables -t mangle -N QOSI_CLASS 2&gt;/dev/null || true
-iptables -t mangle -F QOSI_CLASS
-iptables -t mangle -C FORWARD -i eth0 -o eth1 -j QOSI_CLASS 2&gt;/dev/null ||
-    iptables -t mangle -A FORWARD -i eth0 -o eth1 -j QOSI_CLASS
-# Preservar apenas EF/AF41 nos pings de medição, antes da reposição DSCP.
-iptables -t mangle -A QOSI_CLASS -p icmp -m dscp --dscp 46 -j RETURN
-iptables -t mangle -A QOSI_CLASS -p icmp -m dscp --dscp 34 -j RETURN
-iptables -t mangle -A QOSI_CLASS -j DSCP --set-dscp 0
-iptables -t mangle -A QOSI_CLASS -p udp --dport 5001 -j DSCP --set-dscp 46
-iptables -t mangle -A QOSI_CLASS -p udp --dport 5002 -j DSCP --set-dscp 34
+# Classificacao IPv4 e excecao ICMP, definidas na imagem Docker
+bash /opt/qosi/classifier/classificacao.sh
 </template>
       </templates>
     </service>
@@ -105,6 +96,7 @@ iptables -t mangle -A QOSI_CLASS -p udp --dport 5002 -j DSCP --set-dscp 34
       <templates>
         <template name="staticroute.sh">#!/bin/bash
 set -eu
+bash /opt/qosi/firewall/firewall.sh apply
 sysctl -w net.ipv4.ip_forward=1
 sysctl -w net.ipv4.conf.all.rp_filter=0
 sysctl -w net.ipv4.conf.default.rp_filter=0
@@ -113,8 +105,6 @@ sysctl -w net.ipv4.conf.eth1.rp_filter=0
 ip route replace 10.0.1.0/30 via 10.0.2.1 dev eth0
 ip route replace 10.0.4.0/30 via 10.0.3.2 dev eth1
 ip route replace 10.0.5.0/30 via 10.0.3.2 dev eth1
-# TODO: regras de controlo de acesso (nftables/iptables, chain FORWARD).
-# Por agora a VNF apenas encaminha, sem bloquear trafego.
 </template>
       </templates>
     </service>
@@ -130,6 +120,7 @@ sysctl -w net.ipv4.conf.eth1.rp_filter=0
 ip route replace 10.0.1.0/30 via 10.0.3.1 dev eth0
 ip route replace 10.0.2.0/30 via 10.0.3.1 dev eth0
 ip route replace 10.0.5.0/30 via 10.0.4.2 dev eth1
+POLICE_VOZ_KBIT=270 bash /opt/qosi/policer/policer.sh qos 10
 </template>
       </templates>
     </service>
@@ -145,6 +136,7 @@ sysctl -w net.ipv4.conf.eth1.rp_filter=0
 ip route replace 10.0.1.0/30 via 10.0.4.1 dev eth0
 ip route replace 10.0.2.0/30 via 10.0.4.1 dev eth0
 ip route replace 10.0.3.0/30 via 10.0.4.1 dev eth0
+bash /opt/qosi/monitor/monitor.sh apply
 </template>
       </templates>
     </service>

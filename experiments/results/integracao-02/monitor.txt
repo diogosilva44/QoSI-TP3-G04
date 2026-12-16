@@ -1,0 +1,18 @@
+table inet qosi_monitor {
+	counter voz {
+		comment "DSCP 46 (EF)"
+		packets 1502 bytes 282064
+	}
+	counter video {
+		comment "DSCP 34 (AF41)"
+		packets 12500 bytes 15347608
+	}
+	counter bulk {
+		comment "DSCP 0 (BE)"
+		packets 21024 bytes 31242932
+	}
+	counter outro {
+		comment "outro DSCP ou nao IPv4"
+		packets 0 bytes 0
+	}
+}

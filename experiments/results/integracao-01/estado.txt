@@ -1,0 +1,3 @@
+voz=ok
+video=ok
+bulk=ok

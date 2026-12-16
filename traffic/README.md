@@ -128,7 +128,7 @@ Não iniciar os servidores manuais enquanto `servidor.sh` estiver a usar as port
 
 ### Comandos manuais
 
-Cenários de tráfego de teste gerados com `iperf3`. As portas coincidem com as regras de `scripts/classificacao.sh`, que marca cada fluxo com a classe DSCP correspondente (classificação por porta e protocolo).
+Cenários de tráfego de teste gerados com `iperf3`. As portas coincidem com as regras de `vnfs/classifier/classificacao.sh`, que marca cada fluxo com a classe DSCP correspondente (classificação por porta e protocolo).
 
 Endereços: `pc` = 10.0.1.1, `servidor` = 10.0.5.2.
 

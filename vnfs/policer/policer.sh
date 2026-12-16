@@ -90,7 +90,7 @@ case "$MODO" in
         ;;
     off)
         limpar
-        echo "Limitacao removida (a eth1 deixa de ter gargalo; para repor o do CORE, reiniciar a sessao)."
+        echo "Limitacao removida (a eth1 deixa de ter gargalo; nao restaura o netem do CORE)."
         ;;
     status)
         tc -s qdisc show dev "$IF"

@@ -1,0 +1,54 @@
+pc
+qdisc noqueue 0: dev lo root refcnt 2
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+qdisc netem 10: dev eth0 root refcnt 9 limit 100 delay 1ms rate 100Mbit
+ Sent 47400964 bytes 35066 pkt (dropped 3, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+classificacao
+qdisc noqueue 0: dev lo root refcnt 2
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+qdisc netem 10: dev eth1 root refcnt 9 limit 100 delay 1ms rate 100Mbit
+ Sent 47364284 bytes 35044 pkt (dropped 25, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+qdisc netem 10: dev eth0 root refcnt 9 limit 100 delay 1ms rate 100Mbit
+ Sent 738249 bytes 11144 pkt (dropped 0, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+controlo-acesso
+qdisc noqueue 0: dev lo root refcnt 2
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+qdisc netem 10: dev eth1 root refcnt 9 limit 100 delay 1ms rate 100Mbit
+ Sent 47363960 bytes 35040 pkt (dropped 0, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+qdisc netem 10: dev eth0 root refcnt 9 limit 100 delay 1ms rate 100Mbit
+ Sent 738249 bytes 11144 pkt (dropped 0, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+policiamento
+qdisc noqueue 0: dev lo root refcnt 2
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+qdisc netem 99: dev eth1 root refcnt 9 limit 100 delay 1ms rate 100Mbit
+ Sent 23682796 bytes 17515 pkt (dropped 0, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+qdisc netem 10: dev eth0 root refcnt 9 limit 100 delay 1ms rate 100Mbit
+ Sent 738291 bytes 11145 pkt (dropped 0, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+monitorizacao
+qdisc noqueue 0: dev lo root refcnt 2
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+qdisc netem 10: dev eth1 root refcnt 9 limit 100 delay 1ms rate 100Mbit
+ Sent 47363988 bytes 35040 pkt (dropped 0, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+qdisc netem 10: dev eth0 root refcnt 9 limit 100 delay 1ms rate 100Mbit
+ Sent 738179 bytes 11143 pkt (dropped 0, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+servidor
+qdisc noqueue 0: dev lo root refcnt 2
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0
+qdisc netem 10: dev eth0 root refcnt 9 limit 100 delay 1ms rate 100Mbit
+ Sent 738179 bytes 11143 pkt (dropped 0, overlimits 0 requeues 0)
+ backlog 0b 0p requeues 0

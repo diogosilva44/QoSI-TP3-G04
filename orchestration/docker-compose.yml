@@ -11,6 +11,7 @@ services:
     image: prom/prometheus:v2.55.1
     network_mode: host
     command:
+      - --web.listen-address=127.0.0.1:9090
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.retention.time=7d
     volumes:
@@ -22,6 +23,7 @@ services:
     image: grafana/grafana:11.3.0
     network_mode: host
     environment:
+      GF_SERVER_HTTP_ADDR: "127.0.0.1"
       # Acesso anonimo so para leitura, para o dashboard abrir logo (ambiente de laboratorio).
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer

@@ -23,9 +23,9 @@ pc ── Classificação ── Controlo de acesso ── Policiamento ── M
 | VNF | Ferramenta | Estado |
 |---|---|---|
 | Classificação: DSCP 46 (EF) para voz, 34 (AF41) para vídeo, 0 (BE) para o resto | iptables (`mangle`) | Feita e validada com `tcpdump` |
-| Controlo de acesso | nftables | Em curso |
-| Policiamento e agendamento | tc (HTB e token bucket) | Em curso |
-| Monitorização: sonda por classe DSCP e estado das filas do policer ([detalhes](vnfs/monitor/README.md)) | nftables + Prometheus + Grafana | Feita e validada no CORE |
+| Controlo de acesso | nftables | Implementado e testado no CORE. [Bloqueio da porta 5004](experiments/results/integracao-01/apos-bloqueio.txt) |
+| Policiamento e agendamento | tc (HTB e token bucket) | Implementado e testado em [FIFO e QoS](experiments/README.md). Perfil inicial de 10 Mbit/s com voz policiada a 270 kbit/s |
+| Monitorização: sonda por classe DSCP e estado das filas do policer ([detalhes](vnfs/monitor/README.md)) | nftables + Prometheus + Grafana | Validada no CORE. Sonda configurada pelo XML e exportador no host |
 
 | Tráfego | Protocolo / porta | Classe |
 |---|---|---|
@@ -40,10 +40,38 @@ pc ── Classificação ── Controlo de acesso ── Policiamento ── M
 - iperf3, tcpdump e tc (iproute2)
 - Prometheus + Grafana (para a monitorização)
 
-## Arranque rápido
+## Instalação e execução integrada
+
+Na raiz do repositório, em Ubuntu 24.04 com [CORE instalado](https://coreemu.github.io/core/install.html),
+executar `bash scripts/setup.sh`. O script instala as ferramentas, constrói a imagem
+e descarrega o Prometheus e o Grafana. Se o Docker já estiver instalado, confirmar
+que o serviço está ativo e que `docker compose version` funciona.
+
+Iniciar `sudo core-daemon` se o serviço ainda não estiver ativo. Abrir `core-gui`
+noutro terminal, carregar `topology/topologia.xml` e iniciar uma sessão nova.
+No `pc`, testar `ping -c 4 10.0.5.2`. Se a sessão arrancar sem rotas, seguir
+as [instruções para o CORE 7](topology/README.md#core-7-e-sessões-sem-rotas)
+antes de lançar experiências.
+
+Para acompanhar a sessão, executar no host `bash scripts/run_all.sh`.
+Para iniciar também uma experiência de 30 segundos, usar em alternativa
+
+```bash
+bash scripts/run_all.sh demo qos 10 1
+```
+
+Usar um número de repetição novo em cada corrida. O ensaio gere os seus próprios
+servidores iperf3 e substitui o perfil inicial do policiador. Consultar o
+[guia de experiências](experiments/README.md) para os parâmetros.
+O [Grafana](http://127.0.0.1:3000) pode demorar alguns segundos a abrir.
+Ctrl+C termina o exportador. Para parar os serviços de apoio, executar
+`sudo docker compose -f orchestration/docker-compose.yml down`.
+Os dados dos volumes ficam guardados.
+
+## Alternativa manual para testar o tráfego
 1. Construir a imagem das VNFs, na máquina onde corre o daemon do CORE:
    ```bash
-   sudo docker build -t qosi-vnf:tp3 topology/
+   sudo docker build -f topology/Dockerfile -t qosi-vnf:tp3 .
    ```
 2. Abrir [`topology/topologia.xml`](topology/topologia.xml) no CORE (**File → Open**) e iniciar a sessão.
 3. No terminal do `servidor`:
