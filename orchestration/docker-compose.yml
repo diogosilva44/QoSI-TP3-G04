@@ -1,2 +1,38 @@
-# TODO: definir os serviços da cadeia (classifier, firewall, policer, monitor, prometheus, grafana)
-services: {}
+# Servicos de apoio a VNF de monitorizacao: Prometheus e Grafana.
+# As VNFs continuam a ser lancadas pelo CORE (topology/topologia.xml).
+#
+#   docker compose -f orchestration/docker-compose.yml up -d
+#   Prometheus: http://localhost:9090   Grafana: http://localhost:3000
+#
+# network_mode host: os dois chegam ao exportador (localhost:9101)
+# sem ser preciso ligar redes Docker a sessao do CORE.
+services:
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    network_mode: host
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ../monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-dados:/prometheus
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    network_mode: host
+    environment:
+      # Acesso anonimo so para leitura, para o dashboard abrir logo (ambiente de laboratorio).
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/qosi.json
+    volumes:
+      - ../monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-dados:/var/lib/grafana
+    depends_on: [prometheus]
+    restart: unless-stopped
+
+volumes:
+  prometheus-dados:
+  grafana-dados:
