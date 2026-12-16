@@ -23,8 +23,8 @@ pc ── Classificação ── Controlo de acesso ── Policiamento ── M
 | VNF | Ferramenta | Estado |
 |---|---|---|
 | Classificação: DSCP 46 (EF) para voz, 34 (AF41) para vídeo, 0 (BE) para o resto | iptables (`mangle`) | Feita e validada com `tcpdump` |
-| Controlo de acesso | nftables | Em curso |
-| Policiamento e agendamento | tc (HTB e token bucket) | Em curso |
+| Controlo de acesso | nftables | Ativo no arranque |
+| Policiamento e agendamento | tc (HTB e token bucket) | Arranque em QoS a 10 Mbit/s, voz policiada a 270 kbit/s |
 | Monitorização | Prometheus + Grafana | Em curso |
 
 | Tráfego | Protocolo / porta | Classe |
@@ -43,7 +43,7 @@ pc ── Classificação ── Controlo de acesso ── Policiamento ── M
 ## Arranque rápido
 1. Construir a imagem das VNFs, na máquina onde corre o daemon do CORE:
    ```bash
-   sudo docker build -t qosi-vnf:tp3 topology/
+   sudo docker build -f topology/Dockerfile -t qosi-vnf:tp3 .
    ```
 2. Abrir [`topology/topologia.xml`](topology/topologia.xml) no CORE (**File → Open**) e iniciar a sessão.
 3. No terminal do `servidor`:

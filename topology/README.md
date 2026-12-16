@@ -29,10 +29,10 @@ por sentido e perda configurada de 0%.
 ## Executar
 
 1. Na máquina onde corre o daemon CORE, com Docker instalado e ativo,
-   construir a imagem a partir desta pasta:
+   construir a imagem a partir da raiz do repositório:
 
    ```sh
-   sudo docker build -t qosi-vnf:tp3 .
+   sudo docker build -f topology/Dockerfile -t qosi-vnf:tp3 .
    ```
 
 2. Iniciar o daemon CORE com as permissões habituais da instalação.
@@ -54,21 +54,30 @@ arrancados outra vez no `servidor`.
 
 - **Conectividade:** o encaminhamento ponta a ponta está validado (`ping` com sucesso através das 4 VNFs).
 - **Classificação (VNF 1):** implementada com `iptables` (tabela `mangle`, cadeia `QOSI_CLASS`),
-  só no sentido `pc` → `servidor`. As regras estão em [`../scripts/classificacao.sh`](../scripts/classificacao.sh)
-  e no serviço do nó `vnf-classificacao` no XML. Marcação validada com `tcpdump`:
+  só no sentido `pc` → `servidor`. As regras estão em [`../vnfs/classifier/classificacao.sh`](../vnfs/classifier/classificacao.sh)
+  e são copiadas para a imagem; o serviço do nó `vnf-classificacao` no XML chama o script. Marcação validada com `tcpdump`:
   VoIP (UDP 5001) com DSCP 46 (`tos 0xb8`), vídeo (UDP 5002) com DSCP 34 (`tos 0x88`)
-  e restante tráfego com DSCP 0 (`tos 0x0`).
-- **Por implementar:** controlo de acesso (`nftables`), policiamento e agendamento (`tc`)
-  e monitorização (Prometheus e Grafana).
+  e restante tráfego com DSCP 0, exceto ICMP já marcado com 46 ou 34.
+- A [firewall](../vnfs/firewall/README.md) aplica as regras antes de ativar o encaminhamento no nó 6.
+- O [policiador](../vnfs/policer/README.md) configura HTB a 10 Mbit/s e policia a voz a 270 kbit/s no nó 3.
+- A monitorização com Prometheus e Grafana continua por integrar.
 
-## Notas
+## Confirmar o arranque
 
-- O CORE configura em cada link uma fila `netem` muito curta (`limit 17` a 100 Mbit/s),
-  o que provoca perdas em todos os saltos com tráfego TCP intenso. Antes das medições
-  finais, a fila será aumentada e o gargalo passará a ser definido pela VNF de policiamento.
-- O limite de capacidade dos links no CORE não substitui a implementação da VNF de policiamento.
-- Não substituir a disciplina de filas de `eth1` da VNF de policiamento sem
-  verificar como interage com o limite aplicado pelo CORE.
+Depois de reconstruir a imagem e iniciar uma sessão nova com o XML atualizado,
+executar no host antes de lançar experiências.
+
+```bash
+sudo docker exec vnf-controlo-acesso bash /opt/qosi/firewall/firewall.sh status
+sudo docker exec vnf-policiamento bash /opt/qosi/policer/policer.sh status
+sudo docker exec vnf-policiamento tc -s filter show dev eth1
+```
+
+Confirmar a política `drop`, as classes HTB 1:10, 1:20 e 1:30 e a ação `police` no filtro EF.
+O HTB substitui a fila `netem` de saída da eth1 do policiador, incluindo o atraso de 1 ms.
+As restantes interfaces mantêm as filas do CORE. Os ensaios de [run.sh](../experiments/run.sh)
+recriam as filas em FIFO ou QoS com o gargalo pedido e sem a ação opcional de policiamento
+da voz. A última configuração fica ativa até ser alterada ou a sessão ser recriada.
 
 Referência do formato: [leitor/escritor XML oficial do CORE](https://github.com/coreemu/core/blob/master/daemon/core/xml/corexml.py).
 

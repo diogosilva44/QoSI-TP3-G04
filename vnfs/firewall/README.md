@@ -20,23 +20,13 @@ conexões já estabelecidas entre os extremos continuam permitidas.
 
 ## Teste manual no CORE
 
-Esta etapa é isolada: não altera o Dockerfile nem o XML. Primeiro confirmar o
-funcionamento antes de integrar no arranque, conforme o plano A2 → A3.
-No host, com a sessão iniciada, identificar o contentor correto:
+O serviço StaticRoute do nó 6 aplica as regras em cada sessão nova.
+Após [reconstruir a imagem](../../topology/README.md), iniciar a topologia
+e confirmar no host, antes de qualquer aplicação manual.
 
 ```bash
-sudo docker ps --format '{{.ID}} {{.Names}}'
-```
-
-Substituir `ID_FIREWALL` pelo ID de **vnf-controlo-acesso**:
-
-```bash
-cd ~/Desktop/QoSI-TP3-G04
-sudo docker exec ID_FIREWALL mkdir -p /opt/qosi/firewall
-sudo docker cp vnfs/firewall/. ID_FIREWALL:/opt/qosi/firewall/
-sudo docker exec ID_FIREWALL bash /opt/qosi/firewall/firewall.sh check
-sudo docker exec ID_FIREWALL bash /opt/qosi/firewall/firewall.sh apply
-sudo docker exec ID_FIREWALL bash /opt/qosi/firewall/firewall.sh status
+sudo docker exec vnf-controlo-acesso bash /opt/qosi/firewall/firewall.sh check
+sudo docker exec vnf-controlo-acesso bash /opt/qosi/firewall/firewall.sh status
 ```
 
 ### Fluxos permitidos e idempotência
@@ -61,10 +51,11 @@ timeout 8 iperf3 -c 10.0.5.2 -p 5004 -t 2
 ```
 
 Deve falhar/expirar (timeout devolve 124). O contador `nao autorizado` deve subir.
-No host, desativar:
+No host, guardar os contadores antes de desativar.
 
 ```bash
-sudo docker exec ID_FIREWALL bash /opt/qosi/firewall/firewall.sh disable
+sudo docker exec vnf-controlo-acesso bash /opt/qosi/firewall/firewall.sh status | tee /tmp/qosi-firewall-contadores.txt
+sudo docker exec vnf-controlo-acesso bash /opt/qosi/firewall/firewall.sh disable
 ```
 
 Repetir o comando do PC: agora deve funcionar. Esperar que termine antes de
@@ -85,10 +76,8 @@ Com servidor 5003 ativo e firewall aplicada, confirmar aumento do contador
 `nao autorizado`. O timeout sozinho não é prova suficiente: esta origem também
 não tem uma rota de retorno dedicada na topologia. Remover sempre o alias.
 
-## Evidências e integração posterior
+## Reativar no host
 
-Guardar `firewall.sh status` antes/depois de cada teste, os resultados permitidos
-e o erro/timeout do fluxo bloqueado. A parte A3 copiará os ficheiros para a imagem
-e chamará `apply` no arranque do nó 6. Até lá, repetir a cópia e aplicação depois
-de recriar a sessão/contentor. `disable` retira apenas esta firewall; outras
-políticas presentes no namespace continuam a ter efeito.
+```bash
+sudo docker exec vnf-controlo-acesso bash /opt/qosi/firewall/firewall.sh apply
+```
