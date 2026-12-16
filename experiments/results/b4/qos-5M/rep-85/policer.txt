@@ -1,0 +1,1 @@
+qos: 5 Mbit/s -> voz 300 kbit/s (prio 0), video 4250 kbit/s (prio 1), bulk 450 kbit/s (prio 2).

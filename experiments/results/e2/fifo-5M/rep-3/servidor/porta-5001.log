@@ -1,0 +1,44 @@
+-----------------------------------------------------------
+Server listening on 5001
+-----------------------------------------------------------
+Accepted connection from 10.0.1.1, port 43658
+[  5] local 10.0.5.2 port 5001 connected to 10.0.1.1 port 53591
+[ ID] Interval           Transfer     Bitrate         Jitter    Lost/Total Datagrams
+[  5]   0.00-1.00   sec  7.34 KBytes  60.1 Kbits/sec  0.484 ms  0/47 (0%)  
+[  5]   1.00-2.00   sec  7.81 KBytes  63.9 Kbits/sec  0.519 ms  0/50 (0%)  
+[  5]   2.00-3.00   sec  7.81 KBytes  64.1 Kbits/sec  0.743 ms  0/50 (0%)  
+[  5]   3.00-4.00   sec  5.00 KBytes  41.0 Kbits/sec  4.151 ms  7/39 (18%)  
+[  5]   4.00-5.00   sec  7.81 KBytes  63.9 Kbits/sec  1.957 ms  3/53 (5.7%)  
+[  5]   5.00-6.00   sec  7.81 KBytes  64.0 Kbits/sec  2.685 ms  0/50 (0%)  
+[  5]   6.00-7.00   sec  7.66 KBytes  62.7 Kbits/sec  2.348 ms  0/49 (0%)  
+[  5]   7.00-8.00   sec  7.81 KBytes  64.0 Kbits/sec  2.454 ms  1/51 (2%)  
+[  5]   8.00-9.00   sec  7.34 KBytes  60.2 Kbits/sec  2.354 ms  2/49 (4.1%)  
+[  5]   9.00-10.00  sec  7.66 KBytes  62.7 Kbits/sec  2.114 ms  1/50 (2%)  
+[  5]  10.00-11.00  sec  7.97 KBytes  65.2 Kbits/sec  2.626 ms  0/51 (0%)  
+[  5]  11.00-12.00  sec  7.66 KBytes  62.8 Kbits/sec  2.395 ms  0/49 (0%)  
+[  5]  12.00-13.00  sec  7.81 KBytes  64.0 Kbits/sec  2.304 ms  0/50 (0%)  
+[  5]  13.00-14.00  sec  7.81 KBytes  64.0 Kbits/sec  2.809 ms  0/50 (0%)  
+[  5]  14.00-15.00  sec  8.12 KBytes  66.6 Kbits/sec  2.129 ms  0/52 (0%)  
+[  5]  15.00-16.00  sec  7.81 KBytes  64.0 Kbits/sec  2.434 ms  0/50 (0%)  
+[  5]  16.00-17.00  sec  7.50 KBytes  61.4 Kbits/sec  3.405 ms  0/48 (0%)  
+[  5]  17.00-18.00  sec  7.81 KBytes  64.0 Kbits/sec  2.999 ms  0/50 (0%)  
+[  5]  18.00-19.00  sec  7.66 KBytes  62.7 Kbits/sec  2.901 ms  1/50 (2%)  
+[  5]  19.00-20.00  sec  7.66 KBytes  62.7 Kbits/sec  3.428 ms  1/50 (2%)  
+[  5]  20.00-21.00  sec  7.66 KBytes  62.7 Kbits/sec  3.132 ms  1/50 (2%)  
+[  5]  21.00-22.00  sec  7.97 KBytes  65.3 Kbits/sec  2.457 ms  0/51 (0%)  
+[  5]  22.00-23.00  sec  7.66 KBytes  62.7 Kbits/sec  3.197 ms  0/49 (0%)  
+[  5]  23.00-24.00  sec  7.50 KBytes  61.4 Kbits/sec  2.529 ms  2/50 (4%)  
+[  5]  24.00-25.00  sec  7.97 KBytes  65.3 Kbits/sec  2.780 ms  0/51 (0%)  
+[  5]  25.00-26.00  sec  7.50 KBytes  61.4 Kbits/sec  2.605 ms  1/49 (2%)  
+[  5]  26.00-27.00  sec  7.97 KBytes  65.3 Kbits/sec  3.508 ms  0/51 (0%)  
+[  5]  27.00-28.00  sec  8.59 KBytes  70.4 Kbits/sec  3.059 ms  0/55 (0%)  
+[  5]  28.00-29.00  sec  8.28 KBytes  67.8 Kbits/sec  0.917 ms  0/53 (0%)  
+[  5]  29.00-30.00  sec  7.81 KBytes  64.1 Kbits/sec  0.664 ms  0/50 (0%)  
+[  5]  30.00-30.07  sec   480 Bytes  57.0 Kbits/sec  0.640 ms  0/3 (0%)  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Jitter    Lost/Total Datagrams
+[  5]   0.00-30.07  sec   231 KBytes  63.0 Kbits/sec  0.640 ms  20/1500 (1.3%)  receiver
+iperf3: interrupt - the server has terminated
+-----------------------------------------------------------
+Server listening on 5001
+-----------------------------------------------------------

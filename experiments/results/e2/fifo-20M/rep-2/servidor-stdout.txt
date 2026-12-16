@@ -1,0 +1,1 @@
+Servidores ativos nas portas 5001, 5002 e 5003. Logs: /home/core/Desktop/QoSI-TP3-G04/experiments/results/e2/fifo-20M/rep-2/servidor. Terminar: Ctrl+C.

@@ -1,0 +1,40 @@
+{
+  "voz": {
+    "intervalos": 20,
+    "mbps_medio": 0.064,
+    "perdas_pct": 0.0,
+    "jitter_medio_ms": 0.712,
+    "jitter_max_ms": 1.777
+  },
+  "video": {
+    "intervalos": 20,
+    "mbps_medio": 2.622,
+    "perdas_pct": 34.43,
+    "jitter_medio_ms": 1.304,
+    "jitter_max_ms": 1.725
+  },
+  "bulk": {
+    "intervalos": 22,
+    "mbps_medio": 2.101
+  },
+  "ping": {
+    "be": {
+      "perdas_pct": 4.0,
+      "rtt_min_ms": 225.733,
+      "rtt_medio_ms": 432.436,
+      "rtt_max_ms": 557.221
+    },
+    "ef": {
+      "perdas_pct": 0.0,
+      "rtt_min_ms": 10.804,
+      "rtt_medio_ms": 12.495,
+      "rtt_max_ms": 24.875
+    },
+    "af41": {
+      "perdas_pct": 73.0,
+      "rtt_min_ms": 370.465,
+      "rtt_medio_ms": 376.407,
+      "rtt_max_ms": 383.741
+    }
+  }
+}
