@@ -23,8 +23,8 @@ pc ── Classificação ── Controlo de acesso ── Policiamento ── M
 | VNF | Ferramenta | Estado |
 |---|---|---|
 | Classificação: DSCP 46 (EF) para voz, 34 (AF41) para vídeo, 0 (BE) para o resto | iptables (`mangle`) | Feita e validada com `tcpdump` |
-| Controlo de acesso | nftables | Ativo no arranque |
-| Policiamento e agendamento | tc (HTB e token bucket) | Arranque em QoS a 10 Mbit/s, voz policiada a 270 kbit/s |
+| Controlo de acesso | nftables | Implementado e testado no CORE. [Bloqueio da porta 5004](experiments/results/integracao-01/apos-bloqueio.txt) |
+| Policiamento e agendamento | tc (HTB e token bucket) | Implementado e testado em [FIFO e QoS](experiments/README.md). Perfil inicial de 10 Mbit/s com voz policiada a 270 kbit/s |
 | Monitorização | Prometheus + Grafana | Sonda automática, exportador e serviços no host |
 
 | Tráfego | Protocolo / porta | Classe |
@@ -49,6 +49,10 @@ que o serviço está ativo e que `docker compose version` funciona.
 
 Iniciar `sudo core-daemon` se o serviço ainda não estiver ativo. Abrir `core-gui`
 noutro terminal, carregar `topology/topologia.xml` e iniciar uma sessão nova.
+No `pc`, testar `ping -c 4 10.0.5.2`. Se a sessão arrancar sem rotas, seguir
+as [instruções para o CORE 7](topology/README.md#core-7-e-sessões-sem-rotas)
+antes de lançar experiências.
+
 Para acompanhar a sessão, executar no host `bash scripts/run_all.sh`.
 Para iniciar também uma experiência de 30 segundos, usar em alternativa
 

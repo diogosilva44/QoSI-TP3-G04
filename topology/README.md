@@ -50,6 +50,32 @@ Para testes de tráfego, instalar `iperf3` no host CORE se necessário
 Sempre que a sessão do CORE é reiniciada, os servidores `iperf3` têm de ser
 arrancados outra vez no `servidor`.
 
+## CORE 7 e sessões sem rotas
+
+Em algumas instalações do CORE 7, a sessão abre sem executar os scripts
+`StaticRoute` guardados em `templates`. Antes de iniciar os ensaios, verificar
+no terminal do `pc` com `ip route get 10.0.5.2`. A rota esperada passa por
+`10.0.1.2` na `eth0`. No `servidor`, `ip route get 10.0.1.1` deve passar
+por `10.0.5.1` na `eth0`.
+
+Se faltar uma rota ou aparecer `Network is unreachable`, manter a sessão
+iniciada e executar no **host**, a partir da raiz do repositório, com a
+imagem construída a partir da mesma versão do projeto.
+
+```bash
+sudo python3 scripts/aplicar_config_core7.py
+```
+
+O [script de compatibilidade](../scripts/aplicar_config_core7.py) lê o XML
+e executa a configuração dos seis nós. Também reaplica as políticas das VNFs,
+repõe o perfil inicial do policiador e reinicia contadores. Usar antes das
+medições. Se houver várias sessões, indicar a pasta correta com
+`--sessao /tmp/pycore.N`, substituindo N pelo número da sessão.
+
+Confirmar que os seis nós indicam `ok`, repetir `ping -c 4 10.0.5.2` no
+`pc` e [verificar as VNFs](#confirmar-o-arranque). Se as rotas e as políticas
+já estiverem ativas, dispensar este passo.
+
 ## Estado atual
 
 - **Conectividade:** o encaminhamento ponta a ponta está validado (`ping` com sucesso através das 4 VNFs).
