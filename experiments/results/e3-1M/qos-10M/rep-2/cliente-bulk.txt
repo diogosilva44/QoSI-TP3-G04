@@ -1,0 +1,1 @@
+Resultados: /home/core/Desktop/QoSI-TP3-G04/experiments/results/e3-1M/qos-10M/rep-2/iperf-bulk

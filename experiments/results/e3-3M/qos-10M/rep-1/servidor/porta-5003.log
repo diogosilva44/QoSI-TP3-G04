@@ -1,0 +1,37 @@
+-----------------------------------------------------------
+Server listening on 5003
+-----------------------------------------------------------
+Accepted connection from 10.0.1.1, port 42052
+[  5] local 10.0.5.2 port 5003 connected to 10.0.1.1 port 42058
+[ ID] Interval           Transfer     Bitrate
+[  5]   0.00-1.00   sec   384 KBytes  3.14 Mbits/sec                  
+[  5]   1.00-2.00   sec   384 KBytes  3.15 Mbits/sec                  
+[  5]   2.00-3.00   sec   366 KBytes  3.00 Mbits/sec                  
+[  5]   3.00-4.00   sec   356 KBytes  2.91 Mbits/sec                  
+[  5]   4.00-5.00   sec   329 KBytes  2.69 Mbits/sec                  
+[  5]   5.00-6.00   sec   371 KBytes  3.04 Mbits/sec                  
+[  5]   6.00-7.00   sec   370 KBytes  3.03 Mbits/sec                  
+[  5]   7.00-8.00   sec   384 KBytes  3.14 Mbits/sec                  
+[  5]   8.00-9.00   sec   384 KBytes  3.15 Mbits/sec                  
+[  5]   9.00-10.00  sec   375 KBytes  3.07 Mbits/sec                  
+[  5]  10.00-11.00  sec   350 KBytes  2.87 Mbits/sec                  
+[  5]  11.00-12.00  sec   351 KBytes  2.88 Mbits/sec                  
+[  5]  12.00-13.00  sec   351 KBytes  2.88 Mbits/sec                  
+[  5]  13.00-14.00  sec   364 KBytes  2.99 Mbits/sec                  
+[  5]  14.00-15.00  sec   384 KBytes  3.15 Mbits/sec                  
+[  5]  15.00-16.00  sec   384 KBytes  3.14 Mbits/sec                  
+[  5]  16.00-17.00  sec   379 KBytes  3.11 Mbits/sec                  
+[  5]  17.00-18.00  sec   350 KBytes  2.87 Mbits/sec                  
+[  5]  18.00-19.00  sec   353 KBytes  2.89 Mbits/sec                  
+[  5]  19.00-20.00  sec   353 KBytes  2.89 Mbits/sec                  
+[  5]  20.00-21.00  sec   357 KBytes  2.93 Mbits/sec                  
+[  5]  21.00-22.00  sec   384 KBytes  3.14 Mbits/sec                  
+[  5]  22.00-23.00  sec   384 KBytes  3.15 Mbits/sec                  
+[  5]  23.00-24.00  sec   384 KBytes  3.15 Mbits/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate
+[  5]   0.00-24.04  sec  8.62 MBytes  3.01 Mbits/sec                  receiver
+iperf3: interrupt - the server has terminated
+-----------------------------------------------------------
+Server listening on 5003
+-----------------------------------------------------------

@@ -1,0 +1,11 @@
+cenario=e3-1M
+modo=fifo
+gargalo_mbit=10
+repeticao=2
+dur_s=30
+voz=64K
+video=4M
+bulk=1M
+video_pct=50
+icmp_exc=1
+inicio_utc=2026-12-16T18:25:51Z

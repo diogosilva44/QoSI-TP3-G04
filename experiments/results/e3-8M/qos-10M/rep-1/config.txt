@@ -1,0 +1,11 @@
+cenario=e3-8M
+modo=qos
+gargalo_mbit=10
+repeticao=1
+dur_s=30
+voz=64K
+video=4M
+bulk=8M
+video_pct=50
+icmp_exc=1
+inicio_utc=2026-12-16T18:53:22Z
