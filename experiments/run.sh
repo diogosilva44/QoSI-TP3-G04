@@ -72,7 +72,7 @@ sudo docker exec -i -e VIDEO_PCT="$VIDEO_PCT" vnf-policiamento bash -s -- "$MODO
 # 2. Reaplicar o classificador comum: elimina também a antiga exceção ICMP geral.
 # ICMP_EXC=1 preserva só 46/34; 0 repõe todas as marcas ICMP a zero.
 sudo docker exec -i -e ICMP_EXC="$ICMP_EXC" vnf-classificacao bash -s \
-    < "$REPO/scripts/classificacao.sh"
+    < "$REPO/vnfs/classifier/classificacao.sh"
 
 # 3. Servidores iperf3 no no "servidor", em segundo plano, com logs novos
 echo ">> servidores"

@@ -72,7 +72,7 @@ sudo docker exec vnf-policiamento tc filter show dev eth1
 
 - O script **substitui** a fila que o CORE criou na `eth1` (`netem`, com o atraso de 1 ms e o limite de 100 Mbit/s). Os modos `fifo` e `qos` usam a mesma estrutura, por isso a comparação entre eles é justa.
 - A comparação válida é sempre entre `fifo` e `qos` **com o mesmo `G`**.
-- A configuração `tc` vive no contentor e **perde-se** quando a sessão do CORE é reiniciada (os contentores são recriados). É preciso voltar a correr o script.
+- A configuração `tc` vive no contentor e **perde-se** quando a sessão do CORE é reiniciada (os contentores são recriados). O XML volta a aplicar `POLICE_VOZ_KBIT=270 bash /opt/qosi/policer/policer.sh qos 10` em cada sessão. Para repor este perfil no host, usar `sudo docker exec -e POLICE_VOZ_KBIT=270 vnf-policiamento bash /opt/qosi/policer/policer.sh qos 10`.
 - Os contadores de `tc -s` são cumulativos desde que a classe foi criada. Para medir uma corrida, tira uma fotografia antes e outra depois e subtrai, ou volta a correr o script para os pôr a zero.
 - O `ping` normal (ICMP, DSCP 0) cai na classe do bulk. Para medir o atraso da classe da voz é preciso um ping marcado (`ping -Q 0xb8`), e o classificador tem de deixar passar o DSCP do ICMP (exceção permanente para DSCP 46/34, ligada por omissão).
 

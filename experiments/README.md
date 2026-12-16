@@ -99,3 +99,28 @@ Leitura:
 - O jitter da voz em `fifo` sobe até aos 5M e desce em saturação (hipótese, não confirmada: abaixo da saturação a fila oscila, acima fica cheia e constante); em `qos` fica abaixo de 1 ms, e a 1,5 ms nos 8M e sem limite.
 - Cuidado com o 1M em `fifo`: as perdas de voz e de vídeo têm desvio-padrão maior do que a média (uma das duas repetições é atípica), por isso não se deve interpretar esse ponto.
 - Falhas do `iperf3`: 13 em 31 tentativas, quase todas nos 8M (9 em 11). Por isso `fifo` a 8M só tem a rep 2 e `qos` a 8M só tem a rep 1.
+
+
+## Diagnóstico das filas e integração
+
+As pastas [integracao-01](results/integracao-01/) e [integracao-02](results/integracao-02/)
+registam duas corridas de 15 s com voz a 64 kbit/s, vídeo a 4 Mbit/s e bulk TCP a
+8 Mbit/s. Para isolar as filas do CORE, a saída do policiador usou temporariamente
+netem a 100 Mbit/s com 1 ms, tal como os outros saltos. No fim foi reposto o perfil
+QoS de 10 Mbit/s com policiamento da voz a 270 kbit/s.
+
+| Limite netem | Novos descartes no PC | Novos descartes no classificador | Perdas voz | Perdas vídeo |
+|---|---:|---:|---:|---:|
+| 17 pacotes | 3 | 25 | 0/750 | 2/6250 |
+| 100 pacotes | 0 | 0 | 0/750 | 0/6250 |
+
+Os descartes são diferenças entre fim.txt e inicio.txt. Os contadores de
+netem são cumulativos e incluem TCP. Uma corrida por configuração apoia
+a escolha de 100 pacotes no XML, mas não permite atribuir todas as perdas
+históricas às filas. Os resultados E2 anteriores usam a configuração anterior.
+
+Na primeira pasta, comparar antes.txt e apos-bloqueio.txt com porta5004.txt.
+A tentativa TCP expirou com código 124, o servidor estava à escuta e a regra
+de bloqueio contou mais quatro pacotes. A sonda foi aplicada manualmente na
+sessão existente. Os ficheiros 9090-query.json, 3000-health.json e 3000-search.json
+na segunda pasta registam a leitura dos dois alvos e o dashboard do Grafana.

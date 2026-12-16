@@ -183,6 +183,6 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"[exporter] http://0.0.0.0:{PORTA}/metrics  (monitor={MONITOR}, "
+    print(f"[exporter] http://127.0.0.1:{PORTA}/metrics  (monitor={MONITOR}, "
           f"policer={POLICER}:{POLICER_IF}, docker={' '.join(DOCKER)})", flush=True)
-    ThreadingHTTPServer(("0.0.0.0", PORTA), Handler).serve_forever()
+    ThreadingHTTPServer(("127.0.0.1", PORTA), Handler).serve_forever()
