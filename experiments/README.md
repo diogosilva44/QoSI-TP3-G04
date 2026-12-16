@@ -72,7 +72,7 @@ A garantia da classe de vídeo tem de cobrir o que ele envia (4 Mbit/s mais cabe
 - Cerca de metade das corridas falhava por o `iperf3` terminar os clientes UDP cedo (`control socket has closed unexpectedly`); a causa não foi identificada. O `run.sh` deteta a falha pelos logs dos servidores e o `run_e2.sh` repete a corrida.
 - `fifo` a 10 Mbit/s tem só 2 repetições (a terceira falhou 6 vezes seguidas).
 - Cada ponto tem 1 a 3 repetições, por isso os valores são indicativos (sem intervalos de confiança).
-- Foram feitas as experiências E2, E3 e B4; as restantes da matriz (E1, E4 e E5 a 10 Mbit/s) ficaram por fazer; o E5 a 5 Mbit/s corresponde ao B4.
+- Foram feitas as experiências E2, E3, E5 e B4; as restantes da matriz (E1 e E4) ficaram por fazer; o E5 a 5 Mbit/s corresponde ao B4.
 
 ## Resultados do E3: bulk com carga crescente (`results/e3-<carga>/`, 10 Mbit/s)
 
@@ -124,3 +124,24 @@ A tentativa TCP expirou com código 124, o servidor estava à escuta e a regra
 de bloqueio contou mais quatro pacotes. A sonda foi aplicada manualmente na
 sessão existente. Os ficheiros 9090-query.json, 3000-health.json e 3000-search.json
 na segunda pasta registam a leitura dos dois alvos e o dashboard do Grafana.
+
+## Resultados do E5: pesos do HTB a 10 Mbit/s (`results/e5-pct<P>/`, `qos`)
+
+`run_e5.sh` varia `VIDEO_PCT` (percentagem do gargalo garantida ao vídeo) com os três fluxos em simultâneo; o 50% (omissão) é o `qos` a 10 Mbit/s do E2. Média de 2 repetições (3 no 50%).
+
+| `VIDEO_PCT` | Garantia do vídeo | Vídeo (Mbit/s) | Perdas vídeo | RTT AF41 (ms) | Bulk (Mbit/s) | RTT bulk (ms) |
+|---|---|---|---|---|---|---|
+| 30 | 3,0 Mbit/s | 3,10 | 22,4% | 319,2 | 6,39 | 163,4 |
+| 40 | 4,0 Mbit/s | 4,00 | 0% | 17,7 | 5,50 | 180,8 |
+| 50 (E2) | 5,0 Mbit/s | 4,00 | 0% | 15,4 | 5,41 | 176,3 |
+| 70 | 7,0 Mbit/s | 4,00 | 0% | 12,6 | 5,51 | 185,2 |
+| 85 | 8,5 Mbit/s | 4,00 | 0% | 12,9 | 5,50 | 192,2 |
+
+A voz tem 0% de perdas e o ping EF fica entre 12,3 e 14,5 ms em todos os casos.
+
+Leitura:
+
+- Só o 30% falha: a garantia (3 Mbit/s) é inferior ao que o vídeo envia (4 Mbit/s) e ele só recebe cerca de 3,1 Mbit/s.
+- A partir dos 40% o vídeo chega inteiro e o bulk fica sempre em cerca de 5,5 Mbit/s, porque o HTB empresta ao bulk a parte da garantia que o vídeo não usa. Subir o peso só melhora um pouco a latência do vídeo (17,7 para 12,6 ms).
+- A regra que une o E5 e o B4 é que a garantia do vídeo deve cobrir o que ele ocupa no fio (cerca de 4,15 Mbit/s, estimativa), isto é, `VIDEO_PCT` de pelo menos 415 / gargalo em Mbit/s: cerca de 42% a 10 Mbit/s (o valor por omissão de 50% chega) e cerca de 83% a 5 Mbit/s (daí os 85%).
+- Falhas do `iperf3` neste ensaio: 7 em 15 tentativas (as corridas falhadas foram repetidas até passarem).
