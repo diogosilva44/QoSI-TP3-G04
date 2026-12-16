@@ -21,7 +21,15 @@ O policer também tem de ser lido, porque é no gargalo que os pacotes são desc
 
 ## Como correr
 
-Com a sessão do CORE iniciada, num terminal da VM, na raiz do repositório:
+Com a sessão do CORE iniciada, num terminal da VM, na raiz do repositório.
+
+**No CORE 7** (a VM `xubuncore`), a sessão arranca sem rotas: o CORE 7 ignora os scripts dos nós guardados no `topologia.xml`. Antes de tudo, aplicá-los com:
+
+```bash
+sudo python3 scripts/aplicar_config_core7.py
+```
+
+Cada nó deve aparecer com `ok`, e `ping -c 4 10.0.5.2` no `pc` deve passar.
 
 1. Confirmar os nomes dos contentores. Devem ser `vnf-policiamento` e `vnf-monitorizacao`:
    ```bash
@@ -84,14 +92,43 @@ As classes do policer seguem o `policer.sh`. No modo `qos`, `1:10`, `1:20` e `1:
 - Só mede o sentido `pc` → `servidor`, que é onde estão a marcação e o gargalo.
 - O jitter e o RTT não vêm daqui: vêm do `iperf3` e do `ping`, e são tratados na análise das experiências.
 - A sonda e a configuração `tc` perdem-se quando a sessão do CORE é reiniciada. O XML repõe automaticamente a sonda e o perfil QoS de 10 Mbit/s.
+- Os pings marcados (`ping -Q 0xb8` e `-Q 0x88`) mantêm o DSCP por causa da exceção ICMP do classificador, por isso a sonda conta-os como `voz` e `video`. Num ensaio com esses pings, os contadores dessas classes dão um pouco mais do que o `iperf3`.
 - O exportador lê o texto de `tc -s class show`, porque em várias versões do `iproute2` o `-j` não tem efeito nesse comando.
 
 ## Testes feitos
 
-Sem o CORE, num *namespace* de rede local com o `policer.sh qos 10` e a sonda, com 3 s de voz a 0,2 Mbit/s, vídeo a 6 Mbit/s e bulk a 12 Mbit/s:
+### No CORE (VM `xubuncore`, CORE 7)
+
+**A sonda conta exatamente o tráfego que passa.** Num ensaio só de voz (30 s, 100 kbit/s, pacotes de 160 B, resultados em [`experiments/results/monitor/comparar-voz-3`](../../experiments/results/monitor/comparar-voz-3)):
+
+| | Pacotes | Bytes |
+|---|---|---|
+| `iperf3` (recebidos no servidor) | 2344 | 375 040 de dados |
+| Sonda (`counter voz`) | 2345 | 440 704 de IP |
+
+O pacote a mais é o datagrama de arranque que o `iperf3` envia antes do teste (4 B de dados). Os bytes batem certo: 2344 × (160 + 28) + (4 + 28) = 440 704. A diferença de +17,5% em relação ao `iperf3` é o peso dos cabeçalhos IP e UDP em pacotes de 160 B.
+
+**O dashboard mostra o efeito da QoS.** Os três fluxos durante 60 s, com gargalo de 10 Mbit/s, primeiro em `qos` e depois em `fifo` ([`experiments/results/monitor/`](../../experiments/results/monitor/)):
+
+![Débito por classe, qos e fifo](../../docs/printsf2/16_grafana_qos_fifo_debito.png)
+![Descartes e filas, qos e fifo](../../docs/printsf2/17_grafana_qos_fifo_descartes_filas.png)
+
+- Em `qos`, só a fila do bulk enche e só o bulk perde pacotes; as filas da voz e do vídeo ficam perto de zero.
+- Em `fifo`, a fila única fica cheia (90 a 99 pacotes) e todos os fluxos esperam nela. O `tc` só tem a classe `total`, e é a sonda que mostra o débito de cada classe.
+
+| `iperf3` | `qos` | `fifo` |
+|---|---|---|
+| Voz: jitter / perdas | 1,37 ms / 0% | 4,82 ms / 0,27% |
+| Vídeo: jitter / perdas | 1,17 ms / 0% | 2,23 ms / 0,31% |
+| Bulk | 5,38 Mbit/s | 4,99 Mbit/s |
+
+É um único ensaio de cada modo, por isso serve para validar a monitorização e não como resultado final. As experiências com repetições estão em [`experiments/`](../../experiments/).
+
+### Sem o CORE
+
+Num *namespace* de rede local com o `policer.sh qos 10` e a sonda, com 3 s de voz a 0,2 Mbit/s, vídeo a 6 Mbit/s e bulk a 12 Mbit/s:
 
 - a voz não teve descartes, o vídeo perdeu 237 pacotes e o bulk 2230;
-- as filas do vídeo e do bulk ficaram cheias (100 pacotes);
 - os contadores do exportador eram iguais aos do `nft`;
 - a passagem para `fifo` foi detetada, e sem a sonda o exportador marcou `qosi_alvo_up{alvo="monitor"} 0` sem falhar.
 

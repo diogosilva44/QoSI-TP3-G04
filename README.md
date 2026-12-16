@@ -25,7 +25,7 @@ pc ── Classificação ── Controlo de acesso ── Policiamento ── M
 | Classificação: DSCP 46 (EF) para voz, 34 (AF41) para vídeo, 0 (BE) para o resto | iptables (`mangle`) | Feita e validada com `tcpdump` |
 | Controlo de acesso | nftables | Implementado e testado no CORE. [Bloqueio da porta 5004](experiments/results/integracao-01/apos-bloqueio.txt) |
 | Policiamento e agendamento | tc (HTB e token bucket) | Implementado e testado em [FIFO e QoS](experiments/README.md). Perfil inicial de 10 Mbit/s com voz policiada a 270 kbit/s |
-| Monitorização | Prometheus + Grafana | Sonda automática, exportador e serviços no host |
+| Monitorização: sonda por classe DSCP e estado das filas do policer ([detalhes](vnfs/monitor/README.md)) | nftables + Prometheus + Grafana | Validada no CORE. Sonda configurada pelo XML e exportador no host |
 
 | Tráfego | Protocolo / porta | Classe |
 |---|---|---|
