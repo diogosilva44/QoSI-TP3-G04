@@ -2,7 +2,6 @@
 % Compilar: pdflatex relatorio.tex (duas vezes, para as referencias cruzadas).
 % No Overleaf: carregar este ficheiro e as imagens listadas em docs/relatorio/README.md
 % para a pasta figuras/ do projeto (ou para a raiz).
-% Comentarios "REVER" indicam quem deve confirmar cada secao.
 \documentclass[11pt,a4paper]{article}
 
 \usepackage[utf8]{inputenc}
@@ -67,7 +66,6 @@ fluxo marcado como prioritário encha a sua própria fila.
 
 % ================================================================ 1
 \section{Introdução}
-% REVER: Alexandre
 
 A Qualidade de Serviço (QoS) procura garantir um desempenho previsível às aplicações mais
 sensíveis da Internet, dando-lhes prioridade, controlando quem pode usar a rede e monitorizando
@@ -96,7 +94,6 @@ Secção~\ref{sec:conc} conclui.
 % ================================================================ 2
 \section{Arquitetura e ambiente}
 \label{sec:arq}
-% REVER: Orlando
 
 \subsection{Topologia}
 
@@ -156,7 +153,6 @@ lê esses scripts do próprio XML e os executa em cada nó: com \code{docker exe
 \label{sec:vnfs}
 
 \subsection{Classificação (\code{iptables})}
-% REVER: Orlando
 
 A VNF de classificação marca o campo DSCP no sentido \code{pc}~$\rightarrow$~\code{servidor},
 numa cadeia própria da tabela \code{mangle}, no gancho \code{FORWARD}. A classificação é feita
@@ -179,7 +175,6 @@ A marcação foi validada com \code{tcpdump}: \code{tos 0xb8} na voz, \code{0x88
 \code{0x0} no restante tráfego.
 
 \subsection{Controlo de acesso (\code{nftables})}
-% REVER: Orlando
 
 A firewall usa uma tabela própria (\code{inet qosi\_firewall}) com política \code{drop} no
 encaminhamento. Só são aceites os fluxos do \code{pc} para o \code{servidor}: UDP~5001 e 5002,
@@ -201,7 +196,6 @@ autorizada): o cliente expirou (código 124) e o contador ``não autorizado'' pa
 pacotes. Com a firewall desligada, a mesma ligação funcionou.
 
 \subsection{Policiamento e agendamento (\code{tc})}
-% REVER: Diogo
 
 A VNF de policiamento atua na saída da sua interface \code{eth1} e define o gargalo. Tem dois
 modos, aplicados pelo mesmo script:
@@ -254,7 +248,6 @@ de IP e o HTB conta a trama Ethernet: com 300~kbit/s no policiador, entrariam ma
 que a classe escoa e a fila voltaria a encher.
 
 \subsection{Monitorização (\code{nftables}, Prometheus e Grafana)}
-% REVER: Alexandre
 
 A monitorização tem três componentes:
 
@@ -279,9 +272,10 @@ A monitorização tem três componentes:
 São precisas as duas fontes. É no gargalo que os pacotes esperam e são descartados, e a sonda,
 depois do gargalo, só vê o que sobreviveu. Por outro lado, no modo \code{fifo} o \code{tc} tem
 uma única classe e não consegue separar o tráfego, e só a sonda mostra o débito de cada classe
-nesse modo. O exportador corre no host porque a sessão do CORE não tem uma rede para o host. Desta
-forma, a topologia não teve de ser alterada, e a recolha usa o mesmo mecanismo
-(\code{docker exec}) que as restantes VNFs.
+nesse modo. O exportador corre no host porque o Prometheus também corre no host e os nós do CORE
+só têm as interfaces da topologia: não há nenhuma ligação de rede entre a sessão e o host. Ler as
+VNFs por \code{docker exec} evita acrescentar essa ligação, por isso a topologia não teve de ser
+alterada, e a recolha usa o mesmo mecanismo com que as VNFs são configuradas.
 
 O exportador lê a saída de texto do \code{tc}, e não a de JSON, porque na versão do
 \code{iproute2} de uma das máquinas a opção \code{-j} não tinha efeito em \code{class show}.
@@ -289,7 +283,6 @@ O exportador lê a saída de texto do \code{tc}, e não a de JSON, porque na ver
 % ================================================================ 4
 \section{Metodologia}
 \label{sec:met}
-% REVER: Diogo
 
 \subsection{Tráfego e métricas}
 
@@ -350,7 +343,6 @@ como barras de erro, o desvio-padrão entre repetições.
 % ================================================================ 5
 \section{Resultados}
 \label{sec:res}
-% REVER: Alexandre (graficos) e Diogo (numeros)
 
 \subsection{Validação das VNFs isoladas}
 
@@ -527,7 +519,6 @@ bulk desce para cerca de 0,7~Mbit/s, porque o gargalo não chega para tudo.
 % ================================================================ 6
 \section{Discussão}
 \label{sec:disc}
-% REVER: todos
 
 \paragraph{VNFs face a equipamento dedicado.} As quatro funções correm na mesma imagem genérica
 e são reconfiguradas com um script, durante a sessão, sem tocar na topologia: mudar de
@@ -571,7 +562,6 @@ classes é estática (portas e DSCP fixos). Estas seriam as extensões naturais 
 % ================================================================ 7
 \section{Conclusão}
 \label{sec:conc}
-% REVER: todos
 
 Implementámos uma cadeia de quatro VNFs que cobre os cinco aspetos de QoS do enunciado e
 mostrámos, com medições, o seu efeito. Com o link saturado, a classificação DiffServ e o
@@ -585,7 +575,6 @@ por ponto, a orquestração com uma plataforma MANO e a classificação dinâmic
 
 % ---------------------------------------------------------------- Contribuicoes
 \section*{Contribuições}
-% REVER: todos
 
 \begin{tabularx}{\textwidth}{lX}
   \toprule
@@ -602,7 +591,6 @@ por ponto, a orquestração com uma plataforma MANO e a classificação dinâmic
 \end{tabularx}
 
 \noindent O registo detalhado das contribuições está no histórico do repositório Git.
-% Video de demonstracao: acrescentar aqui o link, se for feito.
 
 % ---------------------------------------------------------------- Referencias
 \begin{thebibliography}{99}

@@ -29,6 +29,6 @@ pdflatex relatorio.tex && pdflatex relatorio.tex
 
 A segunda passagem resolve as referências a figuras, tabelas e secções.
 
-## Rever
+## Origem dos dados
 
-Cada secção tem um comentário `% REVER: <nome>` com quem a deve confirmar. Os números vêm de `experiments/results/*/tabela.csv`, dos READMEs das VNFs e de `experiments/README.md`. Falta acrescentar o link do vídeo, se for feito (comentário no fim das contribuições).
+Os números vêm de `experiments/results/*/tabela.csv`, de [`experiments/README.md`](../../experiments/README.md) e dos READMEs das VNFs; os gráficos, de [`experiments/graficos.py`](../../experiments/graficos.py).
