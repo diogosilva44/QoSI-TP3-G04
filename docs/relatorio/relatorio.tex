@@ -1,0 +1,633 @@
+% Relatorio final do TP3 (QoSI, 2026/2027, Grupo 04).
+% Compilar: pdflatex relatorio.tex (duas vezes, para as referencias cruzadas).
+% No Overleaf: carregar este ficheiro e as imagens listadas em docs/relatorio/README.md
+% para a pasta figuras/ do projeto (ou para a raiz).
+% Comentarios "REVER" indicam quem deve confirmar cada secao.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figuras/}{../graficos/}{../printsf2/}{../printsf1/}{../Gantt/}}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.4em}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!50},
+  backgroundcolor=\color{gray!6},
+  xleftmargin=0.5em, xrightmargin=0.5em,
+  aboveskip=0.6em, belowskip=0.6em,
+  showstringspaces=false
+}
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+% ---------------------------------------------------------------- Titulo
+\begin{center}
+  {\Large\bfseries Relatório Final do Trabalho Prático 3}\\[0.3em]
+  {\large Monitorização e Controlo de QoS via VNFs}\\[0.8em]
+  Qualidade de Serviço na Internet \textbar{} 2026/2027 \textbar{} Universidade do Minho\\[0.3em]
+  Grupo 04: Alexandre Monsanto (PG65397), Diogo Silva (PG63941) e Orlando Costa (PG65434)\\[0.3em]
+  {\small Repositório: \url{https://github.com/diogosilva44/QoSI-TP3-G04}}
+\end{center}
+
+\begin{abstract}
+\noindent
+Implementámos em software uma cadeia de quatro Funções de Rede Virtualizadas (VNFs) que aplica
+mecanismos de Qualidade de Serviço a três tipos de tráfego (voz, vídeo e dados em massa) numa
+rede emulada no CORE. Cada VNF é um contentor Docker: classificação DiffServ com \code{iptables},
+controlo de acesso com \code{nftables}, policiamento e agendamento com \code{tc} (HTB e
+\emph{token bucket}) e monitorização com uma sonda \code{nftables}, Prometheus e Grafana.
+Comparámos a cadeia com uma referência de fila única com o mesmo gargalo. Com o link saturado,
+a QoS mantém a latência da voz entre 12 e 15~ms (contra 62 a 185~ms sem QoS), elimina as perdas
+de voz e de vídeo e não reduz o débito dos dados em massa. O custo é a latência do tráfego
+\emph{best effort}, que passa a esperar numa fila própria. Mostramos ainda que a garantia de
+débito do vídeo tem de cobrir o que ele ocupa no fio, e que o policiamento da voz impede que um
+fluxo marcado como prioritário encha a sua própria fila.
+\end{abstract}
+
+% ================================================================ 1
+\section{Introdução}
+% REVER: Alexandre
+
+A Qualidade de Serviço (QoS) procura garantir um desempenho previsível às aplicações mais
+sensíveis da Internet, dando-lhes prioridade, controlando quem pode usar a rede e monitorizando
+os recursos. Tradicionalmente, estes mecanismos são implementados em equipamento dedicado:
+\emph{routers} com listas de controlo de acesso, policiadores e filas por classe. A Virtualização
+de Funções de Rede (NFV) separa estas funções do hardware e executa-as como software (VNFs) em
+servidores genéricos, máquinas virtuais ou contentores, o que permite instanciá-las, encadeá-las
+e reconfigurá-las de forma dinâmica~\cite{etsi-nfv}.
+
+O objetivo deste trabalho é implementar uma cadeia de VNFs que aplica QoS a três classes de
+tráfego e avaliar o seu impacto na latência, no \emph{jitter}, no débito e nas perdas. Seguimos a
+arquitetura DiffServ~\cite{rfc2474,rfc2475}: a voz recebe o comportamento \emph{Expedited
+Forwarding} (EF, DSCP~46)~\cite{rfc3246}, o vídeo a classe \emph{Assured Forwarding} AF41
+(DSCP~34)~\cite{rfc2597} e o restante tráfego fica em \emph{best effort} (BE, DSCP~0).
+
+Cobrimos os cinco aspetos de QoS propostos no enunciado: classificação, controlo de acesso,
+policiamento, agendamento e monitorização. Todo o trabalho é emulado, usa apenas ferramentas
+gratuitas e de código aberto, e os scripts, configurações e resultados estão no repositório Git
+do grupo, para garantir a reprodutibilidade.
+
+O relatório está organizado assim: a Secção~\ref{sec:arq} descreve a topologia e o ambiente; a
+Secção~\ref{sec:vnfs} a implementação de cada VNF; a Secção~\ref{sec:met} a metodologia de
+avaliação; a Secção~\ref{sec:res} os resultados; a Secção~\ref{sec:disc} discute-os e a
+Secção~\ref{sec:conc} conclui.
+
+% ================================================================ 2
+\section{Arquitetura e ambiente}
+\label{sec:arq}
+% REVER: Orlando
+
+\subsection{Topologia}
+
+A rede é emulada no CORE~\cite{core} e tem seis nós ligados em série
+(Figura~\ref{fig:topologia}). O \code{pc} (10.0.1.1) gera o tráfego e o \code{servidor}
+(10.0.5.2) recebe-o. Entre os dois está a cadeia de serviço, pela ordem
+Classificação~$\rightarrow$ Controlo de acesso~$\rightarrow$ Policiamento~$\rightarrow$
+Monitorização. Cada ligação é uma sub-rede /30 com 100~Mbit/s, 1~ms de atraso por sentido e
+filas de 100 pacotes. Os extremos são nós nativos do CORE; as quatro VNFs são contentores Docker
+da mesma imagem (\code{qosi-vnf:tp3}, Ubuntu 24.04 com \code{iproute2}, \code{iptables},
+\code{nftables}, \code{tcpdump} e \code{iperf3}), com duas interfaces e encaminhamento IPv4. As
+rotas são estáticas e não há caminhos alternativos, por isso todo o tráfego atravessa a cadeia
+completa.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{01_topologia_core_4vnfs.png}
+  \caption{Topologia no CORE: \code{pc}, as quatro VNFs (contentores Docker) e o \code{servidor}.}
+  \label{fig:topologia}
+\end{figure}
+
+O gargalo é definido pela VNF de policiamento, na sua interface de saída, e não pelos links
+do CORE. Assim, o ponto de congestionamento fica sob controlo do projeto, e as perdas e as filas
+observadas são as do mecanismo que estamos a avaliar.
+
+\subsection{Orquestração e arranque}
+
+A orquestração segue o modelo ``contentores sequenciais'' sugerido no enunciado. Os scripts de
+cada VNF são copiados para a imagem (\code{/opt/qosi/}), e o serviço de arranque de cada nó no
+\code{topologia.xml} chama-os ao iniciar a sessão: rotas, regras de classificação, firewall,
+perfil inicial do policiador e sonda. Para reconfigurar uma VNF numa sessão ativa basta voltar a
+correr o seu script a partir do host, com \code{docker exec}, sem reiniciar a topologia. Os
+scripts são idempotentes: reaplicá-los substitui as regras sem as duplicar.
+
+Os serviços de apoio à monitorização (Prometheus e Grafana) são lançados com
+\code{docker compose}. O \code{scripts/setup.sh} instala as dependências, constrói a imagem e
+descarrega esses serviços; o \code{scripts/run\_all.sh} verifica que as quatro VNFs estão
+configuradas, arranca a monitorização e, opcionalmente, uma experiência.
+
+\subsection{Problemas encontrados no ambiente}
+
+\paragraph{Filas curtas nos links do CORE.} Por omissão, o CORE criava em cada link uma fila
+\code{netem} de apenas 17 pacotes. Com tráfego TCP intenso, havia perdas em saltos que não eram
+o gargalo. Numa corrida de 15~s com os três fluxos, observámos 3 descartes no \code{pc} e 25 no
+classificador com filas de 17 pacotes, e nenhum com filas de 100 pacotes. As filas passaram a
+100 pacotes no XML. As experiências E2 anteriores a esta correção são assinaladas como tal no
+repositório.
+
+\paragraph{CORE 7 e sessões sem rotas.} Numa das máquinas virtuais (CORE 7), a sessão arrancava
+sem executar os scripts dos nós guardados no XML (formato \code{templates}), e o \code{pc}
+respondia \code{Network is unreachable}. Criámos o \code{scripts/aplicar\_config\_core7.py}, que
+lê esses scripts do próprio XML e os executa em cada nó: com \code{docker exec} nas VNFs e com
+\code{vcmd} nos nós nativos. Assim, a configuração continua a ter uma única fonte, o XML.
+
+% ================================================================ 3
+\section{Implementação das VNFs}
+\label{sec:vnfs}
+
+\subsection{Classificação (\code{iptables})}
+% REVER: Orlando
+
+A VNF de classificação marca o campo DSCP no sentido \code{pc}~$\rightarrow$~\code{servidor},
+numa cadeia própria da tabela \code{mangle}, no gancho \code{FORWARD}. A classificação é feita
+por protocolo e porta: voz (UDP~5001) com EF, vídeo (UDP~5002) com AF41 e todo o resto com DSCP~0.
+O emissor não marca nada: a marcação é responsabilidade da VNF, o que impede que um terminal se
+promova a si próprio.
+
+\begin{lstlisting}[language=bash]
+iptables -t mangle -A QOSI_CLASS -p icmp -m dscp --dscp 46 -j RETURN
+iptables -t mangle -A QOSI_CLASS -p icmp -m dscp --dscp 34 -j RETURN
+iptables -t mangle -A QOSI_CLASS -j DSCP --set-dscp 0
+iptables -t mangle -A QOSI_CLASS -p udp --dport 5001 -j DSCP --set-dscp 46
+iptables -t mangle -A QOSI_CLASS -p udp --dport 5002 -j DSCP --set-dscp 34
+\end{lstlisting}
+
+As duas primeiras regras são uma exceção para medição: preservam a marca EF ou AF41 de um
+\code{ping} já marcado (\code{ping -Q}), para podermos medir a latência de cada classe. Sem
+elas, todos os pings seriam repostos a DSCP~0 e mediriam apenas a fila do \emph{best effort}.
+A marcação foi validada com \code{tcpdump}: \code{tos 0xb8} na voz, \code{0x88} no vídeo e
+\code{0x0} no restante tráfego.
+
+\subsection{Controlo de acesso (\code{nftables})}
+% REVER: Orlando
+
+A firewall usa uma tabela própria (\code{inet qosi\_firewall}) com política \code{drop} no
+encaminhamento. Só são aceites os fluxos do \code{pc} para o \code{servidor}: UDP~5001 e 5002,
+TCP~5001 a 5003, ICMP \emph{echo-request} e as respostas a ligações já estabelecidas. Todas as
+regras têm contadores, incluindo a regra final de bloqueio.
+
+\begin{lstlisting}
+iifname "eth0" oifname "eth1" ip saddr 10.0.1.1 ip daddr 10.0.5.2
+    udp dport { 5001, 5002 } counter accept comment "voz e video"
+iifname "eth0" oifname "eth1" ip saddr 10.0.1.1 ip daddr 10.0.5.2
+    tcp dport { 5001, 5002, 5003 } ct state new counter accept
+counter drop comment "nao autorizado"
+\end{lstlisting}
+
+Um pormenor importante: um teste \code{iperf3} em UDP abre também uma ligação TCP de controlo na
+mesma porta. Sem as regras TCP~5001 e 5002, os testes de voz e de vídeo não arrancariam.
+Para validar o bloqueio, colocámos um servidor \code{iperf3} à escuta na porta 5004 (não
+autorizada): o cliente expirou (código 124) e o contador ``não autorizado'' passou de 0 para 4
+pacotes. Com a firewall desligada, a mesma ligação funcionou.
+
+\subsection{Policiamento e agendamento (\code{tc})}
+% REVER: Diogo
+
+A VNF de policiamento atua na saída da sua interface \code{eth1} e define o gargalo. Tem dois
+modos, aplicados pelo mesmo script:
+
+\begin{itemize}
+  \item \code{fifo <G>}: uma só fila de 100 pacotes, limitada a $G$~Mbit/s. É a referência sem QoS.
+  \item \code{qos <G>}: três classes HTB~\cite{htb}, escolhidas por filtros \code{u32} sobre o
+    DSCP marcado pela VNF de classificação, cada uma com a sua fila de 100 pacotes
+    (Tabela~\ref{tab:htb}).
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    Classe & DSCP & \code{rate} (garantido) & \code{ceil} (máximo) & \code{prio} \\
+    \midrule
+    Voz & 46 (EF) & 300 kbit/s & 300 kbit/s & 0 \\
+    Vídeo & 34 (AF41) & \code{VIDEO\_PCT}\% de $G$ & $G$ & 1 \\
+    Bulk & 0 (BE) & o restante & $G$ & 2 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Classes HTB do modo \code{qos}. Com $G=10$~Mbit/s e \code{VIDEO\_PCT=50}, o vídeo
+  tem 5~Mbit/s garantidos e o bulk 4,7~Mbit/s.}
+  \label{tab:htb}
+\end{table}
+
+O HTB garante a cada classe o seu \code{rate} e empresta o débito não usado às outras classes,
+até ao \code{ceil}, servindo primeiro as de menor \code{prio}. Como cada classe tem a sua fila,
+quando uma enche só os pacotes dessa classe são descartados. As duas estruturas usam o mesmo
+débito total e o mesmo tamanho de fila, por isso a comparação entre \code{fifo} e \code{qos}
+com o mesmo $G$ é justa. As duas substituem a fila \code{netem} que o CORE cria nessa interface,
+incluindo o seu atraso de 1~ms, de forma igual nos dois modos.
+
+\paragraph{Policiamento da voz (\emph{token bucket}).} Sem policiamento, a classe da voz faz
+\emph{shaping}: o excesso espera na fila. Se um fluxo marcado como EF enviar mais do que a classe
+permite, essa fila enche e a latência da voz explode. Por isso, o filtro EF pode ter uma ação
+\code{police} que descarta o excesso antes de entrar na fila:
+
+\begin{lstlisting}
+tc filter add dev eth1 parent 1: protocol ip prio 1 u32 match ip tos 0xb8 0xfc \
+    police rate 270kbit burst 3k drop flowid 1:10
+\end{lstlisting}
+
+Com 1~Mbit/s de ``voz'' a entrar numa classe de 300~kbit/s, o RTT de um ping EF passou de
+556~ms sem policiamento para 19~ms com policiamento a 270~kbit/s, e os descartes passaram da
+fila da classe para o filtro. Usamos 270~kbit/s, e não 300, porque o \code{police} conta bytes
+de IP e o HTB conta a trama Ethernet: com 300~kbit/s no policiador, entrariam mais pacotes do
+que a classe escoa e a fila voltaria a encher.
+
+\subsection{Monitorização (\code{nftables}, Prometheus e Grafana)}
+% REVER: Alexandre
+
+A monitorização tem três componentes:
+
+\begin{itemize}
+  \item \textbf{Sonda} (na VNF de monitorização): uma tabela \code{nftables} com um contador
+    nomeado por classe (voz, vídeo, bulk e ``outro''). É passiva: só conta pacotes e bytes do
+    tráfego encaminhado no sentido \code{pc}~$\rightarrow$~\code{servidor} e não altera nada.
+    O contador ``outro'' deteta pacotes com uma marca inesperada, ou seja, falhas da
+    classificação.
+  \item \textbf{Exportador} (no host): em cada pedido do Prometheus, lê por \code{docker exec}
+    os contadores da sonda e as estatísticas do HTB da VNF de policiamento
+    (\code{tc -s class show}): bytes e pacotes enviados, descartes, ocupação da fila e débitos
+    configurados por classe. Deteta sozinho se o policiador está em \code{fifo}, \code{qos} ou
+    desligado, e publica tudo no formato de texto do Prometheus. Usa apenas a biblioteca padrão
+    do Python.
+  \item \textbf{Prometheus e Grafana}~\cite{prometheus,grafana}: o Prometheus recolhe as métricas
+    a cada segundo; o Grafana abre um painel já configurado com o modo do policiador, o débito à
+    saída da cadeia (sonda) e no gargalo (\code{tc}), os descartes, a percentagem de perdas e a
+    ocupação das filas por classe.
+\end{itemize}
+
+São precisas as duas fontes. É no gargalo que os pacotes esperam e são descartados, e a sonda,
+depois do gargalo, só vê o que sobreviveu. Por outro lado, no modo \code{fifo} o \code{tc} tem
+uma única classe e não consegue separar o tráfego, e só a sonda mostra o débito de cada classe
+nesse modo. O exportador corre no host porque a sessão do CORE não tem uma rede para o host. Desta
+forma, a topologia não teve de ser alterada, e a recolha usa o mesmo mecanismo
+(\code{docker exec}) que as restantes VNFs.
+
+O exportador lê a saída de texto do \code{tc}, e não a de JSON, porque na versão do
+\code{iproute2} de uma das máquinas a opção \code{-j} não tinha efeito em \code{class show}.
+
+% ================================================================ 4
+\section{Metodologia}
+\label{sec:met}
+% REVER: Diogo
+
+\subsection{Tráfego e métricas}
+
+O tráfego é gerado com \code{iperf3}~\cite{iperf3} (Tabela~\ref{tab:trafego}). A voz e o vídeo
+são aproximações sintéticas, sem codecs nem RTP: a voz imita o G.711 (50 pacotes de 160~B por
+segundo, 64~kbit/s) e o vídeo é um fluxo constante de 4~Mbit/s. O bulk é um fluxo TCP sem limite
+de débito, sujeito ao controlo de congestionamento.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    Tráfego & Protocolo / porta & Parâmetros & Classe \\
+    \midrule
+    Voz & UDP 5001 & 64 kbit/s, pacotes de 160 B & EF (46) \\
+    Vídeo & UDP 5002 & 4 Mbit/s, pacotes de 1200 B & AF41 (34) \\
+    Bulk & TCP 5003 & sem limite (ou a carga indicada) & BE (0) \\
+    \bottomrule
+  \end{tabular}
+  \caption{Fluxos de tráfego.}
+  \label{tab:trafego}
+\end{table}
+
+As métricas são o débito, as perdas e o \emph{jitter}~\cite{rfc3550} de cada fluxo UDP, o débito
+do bulk e o RTT de cada classe. O débito, as perdas e o jitter vêm dos registos por segundo dos
+servidores \code{iperf3}. O RTT é medido com três \code{ping} em paralelo (normal, EF e AF41, a
+cada 0,2~s), que graças à exceção do classificador passam pela fila da sua classe.
+
+\subsection{Cronologia de uma corrida}
+
+Cada corrida é automatizada pelo \code{experiments/run.sh}: aplica o gargalo e o modo na VNF de
+policiamento, reaplica a classificação, arranca os servidores e lança os fluxos. A voz e o vídeo
+começam aos 0~s; o bulk entra aos 3~s e sai 3~s antes do fim; os pings correm entre os 5~s e
+os $D-5$~s, com $D=30$~s. No resumo ignoram-se os primeiros e os últimos segundos, para contar só o
+período em que os três fluxos estão ativos. O bulk arranca depois porque a ligação de controlo
+TCP do \code{iperf3} dos fluxos UDP cai na classe do bulk e ficaria presa atrás dele. No fim, o
+script guarda os contadores do \code{tc} e um \code{resumo.json}. As tabelas com média e
+desvio-padrão por configuração são calculadas a partir desses resumos.
+
+\subsection{Experiências}
+
+A referência é sempre o modo \code{fifo} com o mesmo gargalo. Retirar as VNFs do caminho não
+seria uma comparação justa, porque eliminaria também o gargalo.
+
+\begin{itemize}
+  \item \textbf{E1, custo da cadeia:} cada fluxo sozinho, a 10~Mbit/s, em \code{fifo} e \code{qos}.
+  \item \textbf{E2, efeito da QoS:} os três fluxos em simultâneo, gargalos de 5, 10 e 20~Mbit/s.
+  \item \textbf{E3, carga crescente:} voz e vídeo constantes e bulk a 1, 3, 5 e 8~Mbit/s e sem
+    limite, gargalo de 10~Mbit/s.
+  \item \textbf{E5 e B4, otimização:} variação da garantia do vídeo (\code{VIDEO\_PCT}) a
+    10~Mbit/s (E5) e a 5~Mbit/s (B4).
+\end{itemize}
+
+Cada ponto tem 2 a 3 repetições (uma no bulk a 8~Mbit/s do E3). Os gráficos mostram a média e,
+como barras de erro, o desvio-padrão entre repetições.
+
+% ================================================================ 5
+\section{Resultados}
+\label{sec:res}
+% REVER: Alexandre (graficos) e Diogo (numeros)
+
+\subsection{Validação das VNFs isoladas}
+
+Antes das experiências, cada VNF foi testada sozinha com tráfego controlado: a marcação DSCP com
+\code{tcpdump}, o bloqueio da firewall na porta 5004 e o policiamento da voz
+(Secção~\ref{sec:vnfs}). Para a monitorização, comparámos a sonda com o \code{iperf3} num ensaio
+só de voz de 30~s (Figura~\ref{fig:sonda}). O \code{iperf3} recebeu 2344 pacotes e a sonda contou
+2345. O pacote a mais é o datagrama de arranque que o \code{iperf3} envia antes do teste, que não
+entra nas suas estatísticas. Os bytes batem certo: $2344 \times (160+28) + (4+28) = 440\,704$~B,
+exatamente o valor da sonda. A diferença de 17,5\% face aos dados do \code{iperf3} é o peso dos
+cabeçalhos IP e UDP em pacotes de 160~B.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{18_sonda_vs_iperf3_voz.png}
+  \caption{Contadores da sonda (em cima) e resultado do \code{iperf3} (em baixo) no mesmo ensaio de voz.}
+  \label{fig:sonda}
+\end{figure}
+
+\subsection{E1: custo da cadeia}
+
+Com cada fluxo sozinho e sem congestionamento, o modo \code{qos} não acrescenta custo
+mensurável: a voz tem 0\% de perdas, jitter de 0,37 / 0,34~ms e RTT de 11,7 / 11,5~ms
+(\code{fifo} / \code{qos}), e o vídeo chega aos 4,0~Mbit/s sem perdas nos dois modos. O RTT de
+cerca de 11,5~ms compara com os 10~ms configurados nos links (5 ligações $\times$ 2 sentidos
+$\times$ 1~ms): o processamento das quatro VNFs e da emulação fica abaixo de 2~ms por ida e volta.
+
+Quando o bulk está sozinho e enche o gargalo, a diferença entre os modos é clara
+(Figura~\ref{fig:e1}). Em \code{fifo}, qualquer pacote espera na fila cheia: os três pings têm
+cerca de 114~ms. Em \code{qos}, o bulk ocupa os mesmos 9,55~Mbit/s, mas os pings EF e AF41 passam
+à frente e ficam em 11,7~ms.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth]{e1_bulk_sozinho_rtt.png}
+  \caption{E1: RTT por classe com o bulk sozinho a encher o gargalo de 10~Mbit/s.}
+  \label{fig:e1}
+\end{figure}
+
+\subsection{E2: efeito da QoS com os três fluxos}
+
+É o resultado principal (Figura~\ref{fig:e2lat}, Figura~\ref{fig:e2perdas} e
+Tabela~\ref{tab:e2}). Em \code{fifo}, as três classes partilham uma fila que o TCP enche, por
+isso têm todas a mesma latência, que cresce à medida que o gargalo aperta: 62~ms a 20~Mbit/s,
+102~ms a 10~Mbit/s e 185~ms a 5~Mbit/s. A voz e o vídeo também perdem pacotes (até 1,23\% e
+0,52\%). Em \code{qos}, a voz fica entre 12 e 15~ms em todos os gargalos e nunca perde pacotes, e
+o vídeo tem o mesmo comportamento a 10 e 20~Mbit/s.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{e2_latencia_por_classe.png}
+  \caption{E2: RTT médio por classe, com os três fluxos em simultâneo.}
+  \label{fig:e2lat}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{rlcccccc}
+    \toprule
+    $G$ & Modo & Perdas voz & Jitter voz & Perdas vídeo & Bulk & RTT EF & RTT BE \\
+    (Mbit/s) & & (\%) & (ms) & (\%) & (Mbit/s) & (ms) & (ms) \\
+    \midrule
+    5  & fifo & 1,23 & 2,70 & 0,52  & 0,74  & 184,6 & 184,0 \\
+    5  & qos  & 0    & 0,60 & 34,42 & 2,10  & 12,4  & 436,8 \\
+    10 & fifo & 0,70 & 1,49 & 0,14  & 5,51  & 102,3 & 102,4 \\
+    10 & qos  & 0    & 1,45 & 0     & 5,41  & 14,5  & 176,3 \\
+    20 & fifo & 0,13 & 1,71 & 0,09  & 14,21 & 62,5  & 62,5 \\
+    20 & qos  & 0    & 1,31 & 0     & 14,58 & 15,1  & 79,5 \\
+    \bottomrule
+  \end{tabular}
+  \caption{E2: médias das repetições (3 por ponto; 2 em \code{fifo} a 10~Mbit/s). Desvios-padrão
+  em \code{experiments/results/e2/tabela.csv}.}
+  \label{tab:e2}
+\end{table}
+
+O débito do bulk praticamente não muda entre modos (5,51 contra 5,41~Mbit/s a 10~Mbit/s; 14,21
+contra 14,58~Mbit/s a 20~Mbit/s): a QoS reordena quem passa primeiro, mas não desperdiça
+capacidade. O preço é a latência do bulk, que passa a esperar sozinho na sua fila: 176~ms em
+\code{qos} contra 102~ms em \code{fifo}, a 10~Mbit/s.
+
+O caso a 5~Mbit/s em \code{qos} mostra um erro de dimensionamento. Com \code{VIDEO\_PCT=50}, o
+vídeo só tem 2,5~Mbit/s garantidos para os 4~Mbit/s que envia; como tem prioridade sobre o bulk
+apenas no empréstimo do excedente, fica com 2,63~Mbit/s, perde 34\% dos pacotes e o seu RTT sobe
+para 378~ms. Este problema motivou a otimização da Secção~\ref{sec:otim}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{e2_perdas.png}
+  \caption{E2: perdas da voz e do vídeo.}
+  \label{fig:e2perdas}
+\end{figure}
+
+A Figura~\ref{fig:grafana} mostra o mesmo efeito em tempo real no Grafana, num ensaio de 60~s a
+10~Mbit/s em \code{qos} seguido de outro em \code{fifo}. Em \code{qos}, só a fila do bulk enche e
+só ele perde pacotes. Em \code{fifo}, a fila única fica cheia (90 a 99 pacotes) e todos os fluxos
+esperam nela; o \code{tc} já não separa as classes, mas a sonda continua a mostrar o débito de
+cada uma. Uma fila de cerca de 100 pacotes de 1300~B a 10~Mbit/s representa cerca de 100~ms de
+espera, o que explica os 102~ms medidos em \code{fifo}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{16_grafana_qos_fifo_debito.png}\\[0.4em]
+  \includegraphics[width=\textwidth]{17_grafana_qos_fifo_descartes_filas.png}
+  \caption{Painel do Grafana: ensaio em \code{qos} (à esquerda, cerca das 18:46) e em \code{fifo}
+  (ao centro, 18:48). Em cima, débito por classe à saída da cadeia e no gargalo; em baixo,
+  descartes, perdas e ocupação das filas.}
+  \label{fig:grafana}
+\end{figure}
+
+\subsection{E3: latência em função da carga}
+
+Com a voz e o vídeo constantes e o bulk a aumentar (Figura~\ref{fig:e3}), a latência em
+\code{fifo} sobe para todas as classes (18, 28 e 35~ms até 5~Mbit/s de bulk, e cerca de 100~ms
+em saturação). Em \code{qos}, a voz fica entre 12 e 16~ms em todas as cargas, e só o bulk paga a
+fila (cerca de 186~ms em saturação). O ponto de saturação fica perto dos 5,5~Mbit/s de bulk
+(10~Mbit/s menos o vídeo e a voz); a partir daí o bulk não passa desse valor, por isso 8~Mbit/s e
+``sem limite'' dão o mesmo resultado. Com pouca carga, a QoS quase não se nota; o ganho aparece
+com o congestionamento.
+
+O jitter da voz em \code{fifo} sobe até 6,6~ms antes da saturação e volta a descer em
+saturação; uma explicação plausível, que não confirmámos, é que abaixo da saturação a fila oscila
+e acima dela fica sempre cheia. Em \code{qos}, o jitter da voz fica abaixo de 1~ms até aos
+8~Mbit/s. O ponto de 1~Mbit/s em \code{fifo} tem um desvio-padrão maior do que a média nas
+perdas, porque uma das repetições é atípica, e não deve ser interpretado.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{e3_latencia_vs_carga.png}
+  \caption{E3: RTT da voz, RTT do bulk e jitter da voz em função da carga de bulk (10~Mbit/s).}
+  \label{fig:e3}
+\end{figure}
+
+\subsection{E5 e B4: otimização dos pesos}
+\label{sec:otim}
+
+A Figura~\ref{fig:e5} varia a garantia do vídeo a 10~Mbit/s. Com 30\% (3~Mbit/s), a garantia é
+menor do que o vídeo envia: ele perde 22\% dos pacotes e tem 319~ms de RTT. A partir dos 40\%, o
+vídeo chega inteiro e o bulk mantém cerca de 5,5~Mbit/s, porque o HTB lhe empresta a parte da
+garantia que o vídeo não usa; subir o peso só melhora um pouco a latência do vídeo (de 17,7 para
+12,6~ms).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{e5_peso_video.png}
+  \caption{E5: efeito da garantia do vídeo (\code{VIDEO\_PCT}) em modo \code{qos} a 10~Mbit/s.}
+  \label{fig:e5}
+\end{figure}
+
+A 5~Mbit/s (B4, Tabela~\ref{tab:b4}), o vídeo só deixa de perder pacotes a partir dos 80\%. A
+regra que une os dois ensaios é que a garantia tem de cobrir o que o vídeo ocupa no fio (cerca de
+4,15~Mbit/s com cabeçalhos): \code{VIDEO\_PCT} de pelo menos $415/G$, ou seja, cerca de 42\% a
+10~Mbit/s e cerca de 83\% a 5~Mbit/s. Escolhemos 85\% a 5~Mbit/s. O compromisso é explícito: o
+bulk desce para cerca de 0,7~Mbit/s, porque o gargalo não chega para tudo.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{ccccc}
+    \toprule
+    \code{VIDEO\_PCT} & Vídeo (Mbit/s) & Perdas vídeo & RTT AF41 (ms) & Bulk (Mbit/s) \\
+    \midrule
+    50 & 2,63 & 34,4\% & 378 & 2,10 \\
+    70 & 3,59 & 10,0\% & 275 & 1,15 \\
+    80 & 4,00 & 0\% & 14 & 0,74 \\
+    \textbf{85} & 4,00 & 0\% & 12 & 0,70 \\
+    90 & 4,00 & 0\% & 14 & 0,68 \\
+    \bottomrule
+  \end{tabular}
+  \caption{B4: garantia do vídeo a 5~Mbit/s.}
+  \label{tab:b4}
+\end{table}
+
+% ================================================================ 6
+\section{Discussão}
+\label{sec:disc}
+% REVER: todos
+
+\paragraph{VNFs face a equipamento dedicado.} As quatro funções correm na mesma imagem genérica
+e são reconfiguradas com um script, durante a sessão, sem tocar na topologia: mudar de
+\code{fifo} para \code{qos}, alterar o gargalo ou os pesos é um comando. A mesma flexibilidade
+num equipamento dedicado exigiria configuração específica de cada fabricante. A cadeia também é
+reprodutível: a imagem, a topologia, as regras e as experiências estão todas no repositório. Por
+outro lado, os mecanismos de QoS são os mesmos que um \emph{router} usaria (DiffServ, HTB,
+\emph{token bucket}); o que a virtualização muda é onde e como são instanciados, não o que fazem.
+
+\paragraph{Compromissos.} A QoS não cria capacidade, redistribui-a. A voz e o vídeo ganham
+latência baixa e estável e deixam de perder pacotes, enquanto o bulk mantém o débito mas espera
+mais (176 contra 102~ms a 10~Mbit/s). Quando o gargalo é apertado, as garantias têm de ser
+dimensionadas: uma garantia curta prejudica a própria classe que se queria proteger (E2 a
+5~Mbit/s), e uma garantia que cubra o vídeo retira débito ao bulk (0,7~Mbit/s no B4). O
+policiamento da voz é outro compromisso: descarta o excesso de um fluxo EF, mas protege a
+latência de todo o tráfego EF (556 para 19~ms).
+
+\paragraph{Sobrecarga.} O E1 não mostra custo mensurável do modo \code{qos} sem congestionamento,
+e o RTT da cadeia completa fica menos de 2~ms acima dos 10~ms de atraso configurado. Num cenário
+com débitos muito maiores, o custo de encaminhar em software em quatro contentores seria mais
+relevante; não o medimos.
+
+\paragraph{Escalabilidade.} Tudo corre numa só máquina virtual. A orquestração é feita pelo XML
+do CORE e por \code{docker exec}, e não por uma plataforma MANO (como o OSM) ou por Kubernetes,
+por isso não há instanciação dinâmica nem escalonamento automático das VNFs. A configuração das
+classes é estática (portas e DSCP fixos). Estas seriam as extensões naturais do trabalho.
+
+\paragraph{Limitações.}
+\begin{itemize}
+  \item Cada ponto tem 2 a 3 repetições (uma em dois casos do E3), por isso os valores são
+    indicativos, sem intervalos de confiança.
+  \item Cerca de metade das corridas falhou por o \code{iperf3} terminar os clientes UDP cedo
+    (\emph{control socket has closed unexpectedly}). Não identificámos a causa; as corridas
+    falhadas foram detetadas pelos registos dos servidores e repetidas.
+  \item Não fizemos a experiência com atraso e perdas adicionais (\code{netem}, prevista como
+    E4); o congestionamento e a carga variável foram cobertos pelo E2 e pelo E3.
+  \item Só medimos o sentido \code{pc}~$\rightarrow$~\code{servidor}, onde estão a marcação e o
+    gargalo.
+\end{itemize}
+
+% ================================================================ 7
+\section{Conclusão}
+\label{sec:conc}
+% REVER: todos
+
+Implementámos uma cadeia de quatro VNFs que cobre os cinco aspetos de QoS do enunciado e
+mostrámos, com medições, o seu efeito. Com o link saturado, a classificação DiffServ e o
+agendamento HTB mantêm a voz entre 12 e 15~ms e sem perdas, contra 62 a 185~ms numa fila única,
+sem reduzir o débito do bulk. A otimização mostrou que a garantia de cada classe tem de cobrir o
+que ela ocupa no fio, e que o policiamento é necessário para que a prioridade não seja abusada.
+A monitorização permitiu observar tudo isto em tempo real e validar as medições.
+
+Como trabalho futuro, ficam a experiência com atraso e perdas (\code{netem}), mais repetições
+por ponto, a orquestração com uma plataforma MANO e a classificação dinâmica dos fluxos.
+
+% ---------------------------------------------------------------- Contribuicoes
+\section*{Contribuições}
+% REVER: todos
+
+\begin{tabularx}{\textwidth}{lX}
+  \toprule
+  Membro & Contribuição principal \\
+  \midrule
+  Orlando Costa & Topologia e imagem Docker, VNF de classificação, scripts de tráfego e de
+    verificação DSCP, VNF de controlo de acesso, integração da cadeia, filas do CORE e scripts
+    de arranque (\code{setup.sh}, \code{run\_all.sh}). \\
+  Diogo Silva & Cenários de tráfego, VNF de policiamento e agendamento, automatização das
+    experiências (E1, E2, E3, E5 e B4) e tabelas de resultados. \\
+  Alexandre Monsanto & Proposta e planeamento, VNF de monitorização (sonda, exportador,
+    Prometheus e Grafana), compatibilidade com o CORE 7, gráficos e relatório. \\
+  \bottomrule
+\end{tabularx}
+
+\noindent O registo detalhado das contribuições está no histórico do repositório Git.
+% Video de demonstracao: acrescentar aqui o link, se for feito.
+
+% ---------------------------------------------------------------- Referencias
+\begin{thebibliography}{99}
+\bibitem{rfc2474} K. Nichols, S. Blake, F. Baker e D. Black, ``Definition of the Differentiated
+  Services Field (DS Field) in the IPv4 and IPv6 Headers,'' RFC 2474, IETF, dez. 1998.
+\bibitem{rfc2475} S. Blake \emph{et al.}, ``An Architecture for Differentiated Services,''
+  RFC 2475, IETF, dez. 1998.
+\bibitem{rfc3246} B. Davie \emph{et al.}, ``An Expedited Forwarding PHB (Per-Hop Behavior),''
+  RFC 3246, IETF, mar. 2002.
+\bibitem{rfc2597} J. Heinanen, F. Baker, W. Weiss e J. Wroclawski, ``Assured Forwarding PHB
+  Group,'' RFC 2597, IETF, jun. 1999.
+\bibitem{rfc3550} H. Schulzrinne, S. Casner, R. Frederick e V. Jacobson, ``RTP: A Transport
+  Protocol for Real-Time Applications,'' RFC 3550, IETF, jul. 2003.
+\bibitem{etsi-nfv} ETSI, ``Network Functions Virtualisation (NFV); Architectural Framework,''
+  ETSI GS NFV 002, v1.2.1, dez. 2014.
+\bibitem{core} J. Ahrenholz, C. Danilov, T. R. Henderson e J. H. Kim, ``CORE: A real-time
+  network emulator,'' em \emph{Proc. IEEE MILCOM}, 2008.
+\bibitem{htb} M. Devera, ``HTB Linux queuing discipline manual -- user guide,'' 2002. [Online].
+  Disponível: \url{http://luxik.cdi.cz/~devik/qos/htb/manual/userg.htm}
+\bibitem{iperf3} ESnet, ``iperf3 documentation.'' [Online]. Disponível:
+  \url{https://software.es.net/iperf/}
+\bibitem{prometheus} Prometheus Authors, ``Prometheus documentation.'' [Online]. Disponível:
+  \url{https://prometheus.io/docs/}
+\bibitem{grafana} Grafana Labs, ``Grafana documentation.'' [Online]. Disponível:
+  \url{https://grafana.com/docs/grafana/latest/}
+\end{thebibliography}
+
+\end{document}
