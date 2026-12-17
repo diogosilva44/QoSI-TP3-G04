@@ -11,6 +11,7 @@
 #   VIDEO_PCT=50          percentagem do gargalo reservada ao video (modo qos)
 #   ICMP_EXC=1            1 = preserva apenas DSCP 46/34 do ICMP (medir latencia por classe)
 #   DEST=10.0.5.2         destino dos fluxos
+#   SO=voz|video|bulk     corre so esse fluxo (E1); por omissao correm os tres
 #
 # Cronologia: voz e video a 0 s; bulk de 3 s a DUR-3 s; pings de 5 s a DUR-5 s.
 # Ficheiros por repeticao: resumo.json (debito, perdas, jitter por segundo e RTT),
@@ -30,9 +31,11 @@ VIDEO_RATE=${VIDEO_RATE:-4M}
 BULK_RATE=${BULK_RATE:-0}
 VIDEO_PCT=${VIDEO_PCT:-50}
 ICMP_EXC=${ICMP_EXC:-1}
+SO=${SO:-}
 
 uso() { sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
 [[ -n "$CENARIO" && "$MODO" =~ ^(fifo|qos)$ && "$G" =~ ^[0-9]+$ && "$REP" =~ ^[0-9]+$ ]] || uso
+[[ -z "$SO" || "$SO" =~ ^(voz|video|bulk)$ ]] || { echo "SO tem de ser voz, video ou bulk." >&2; exit 1; }
 [[ "$DUR" =~ ^[0-9]+$ && "$DUR" -ge 20 ]] || { echo "DUR tem de ser um inteiro >= 20." >&2; exit 1; }
 
 # Pasta do repositorio (a pasta acima de experiments/) e pasta desta repeticao
@@ -87,13 +90,19 @@ sleep 3
 #    dentro da janela de congestionamento.
 echo ">> fluxos: voz e video ${DUR} s; bulk de 3 s a $((DUR - 3)) s (voz $VOZ_RATE, video $VIDEO_RATE, bulk $BULK_RATE)"
 CLIS=()
-no pc env VOZ_RATE="$VOZ_RATE" bash "$REPO/traffic/cliente.sh" voz "$DEST" "$DUR" "$OUT/iperf-voz" \
-    > "$OUT/cliente-voz.txt" 2>&1 <&3 & CLIS+=($!)
-no pc env VIDEO_RATE="$VIDEO_RATE" bash "$REPO/traffic/cliente.sh" video "$DEST" "$DUR" "$OUT/iperf-video" \
-    > "$OUT/cliente-video.txt" 2>&1 <&3 & CLIS+=($!)
+if [[ -z "$SO" || "$SO" == voz ]]; then
+    no pc env VOZ_RATE="$VOZ_RATE" bash "$REPO/traffic/cliente.sh" voz "$DEST" "$DUR" "$OUT/iperf-voz" \
+        > "$OUT/cliente-voz.txt" 2>&1 <&3 & CLIS+=($!)
+fi
+if [[ -z "$SO" || "$SO" == video ]]; then
+    no pc env VIDEO_RATE="$VIDEO_RATE" bash "$REPO/traffic/cliente.sh" video "$DEST" "$DUR" "$OUT/iperf-video" \
+        > "$OUT/cliente-video.txt" 2>&1 <&3 & CLIS+=($!)
+fi
 sleep 3
-no pc env BULK_RATE="$BULK_RATE" bash "$REPO/traffic/cliente.sh" bulk "$DEST" "$((DUR - 6))" "$OUT/iperf-bulk" \
-    > "$OUT/cliente-bulk.txt" 2>&1 <&3 & CLIS+=($!)
+if [[ -z "$SO" || "$SO" == bulk ]]; then
+    no pc env BULK_RATE="$BULK_RATE" bash "$REPO/traffic/cliente.sh" bulk "$DEST" "$((DUR - 6))" "$OUT/iperf-bulk" \
+        > "$OUT/cliente-bulk.txt" 2>&1 <&3 & CLIS+=($!)
+fi
 sleep 2
 N=$(( (DUR - 10) * 5 ))
 PINGS=()
@@ -134,10 +143,11 @@ echo "clientes_iperf=$ESTADO" > "$OUT/estado.txt"
 stty sane 2>/dev/null || true
 echo; echo "== Resumo ($CENARIO, $MODO, ${G} Mbit/s, rep $REP, clientes: $ESTADO) =="
 RES=ok
-python3 - "$OUT" "$DUR" <<'PY' || RES=erro
+python3 - "$OUT" "$DUR" "$SO" <<'PY' || RES=erro
 import json, re, sys
 
 out, dur = sys.argv[1], int(sys.argv[2])
+so = sys.argv[3] if len(sys.argv) > 3 else ""
 UN = {"": 1, "K": 1e3, "M": 1e6, "G": 1e9}
 pat = re.compile(
     r"^\[\s*\d+\]\s+([\d.]+)-([\d.]+)\s+sec\s+[\d.]+\s+\w?Bytes\s+([\d.]+)\s+(\w?)bits/sec"
@@ -191,14 +201,18 @@ json.dump(res, open(f"{out}/resumo.json", "w"), indent=2)
 
 for n in ("voz", "video"):
     r = res[n]
+    if so and so != n:
+        continue
     print(f"{n:5s} {r['mbps_medio']} Mbit/s, perdas {r.get('perdas_pct')}%, "
           f"jitter medio {r.get('jitter_medio_ms')} ms (max {r.get('jitter_max_ms')}), {r['intervalos']} s")
-print(f"bulk  {res['bulk']['mbps_medio']} Mbit/s, {res['bulk']['intervalos']} s")
+if not so or so == "bulk":
+    print(f"bulk  {res['bulk']['mbps_medio']} Mbit/s, {res['bulk']['intervalos']} s")
 for n, r in res["ping"].items():
     print(f"ping {n:5s} rtt medio {r.get('rtt_medio_ms')} ms, max {r.get('rtt_max_ms')} ms, perdas {r.get('perdas_pct')}%")
 
-ok = (res["voz"]["intervalos"] >= dur - 14 and res["video"]["intervalos"] >= dur - 14
-      and res["bulk"]["intervalos"] >= dur - 13)
+ok = ((so not in ("", "voz") or res["voz"]["intervalos"] >= dur - 14)
+      and (so not in ("", "video") or res["video"]["intervalos"] >= dur - 14)
+      and (so not in ("", "bulk") or res["bulk"]["intervalos"] >= dur - 13))
 if not ok:
     print("AVISO: faltam intervalos nos logs dos servidores.")
 sys.exit(0 if ok else 1)
