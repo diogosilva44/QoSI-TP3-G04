@@ -47,8 +47,10 @@ executar `bash scripts/setup.sh`. O script instala as ferramentas, constrói a i
 e descarrega o Prometheus e o Grafana. Se o Docker já estiver instalado, confirmar
 que o serviço está ativo e que `docker compose version` funciona.
 
-Iniciar `sudo core-daemon` se o serviço ainda não estiver ativo. Abrir `core-gui`
-noutro terminal, carregar `topology/topologia.xml` e iniciar uma sessão nova.
+Iniciar `sudo core-daemon` se o serviço ainda não estiver ativo. Abrir a interface
+do CORE noutro terminal (`core-gui` no CORE 8 ou 9; no CORE 7, `sudo core-pygui`,
+porque o `core-gui` do CORE 7 é a interface antiga e não lê este XML), carregar
+`topology/topologia.xml` e iniciar uma sessão nova.
 No `pc`, testar `ping -c 4 10.0.5.2`. Se a sessão arrancar sem rotas, seguir
 as [instruções para o CORE 7](topology/README.md#core-7-e-sessões-sem-rotas)
 antes de lançar experiências.
@@ -108,7 +110,7 @@ scripts/         Instalação do ambiente e execução automática
 ## Documentos
 - Enunciado: [`docs/QoSI_TP3.pdf`](docs/QoSI_TP3.pdf)
 - Proposta (Fase 1): [`docs/QoSI_TP3_f1.pdf`](docs/QoSI_TP3_f1.pdf)
-- Relatório final: a adicionar
-- Vídeo de demonstração: a adicionar
+- **Relatório final: [`docs/relatorio/relatorio.pdf`](docs/relatorio/relatorio.pdf)** (código LaTeX em [`docs/relatorio/`](docs/relatorio/))
+- Gráficos dos resultados: [`docs/graficos/`](docs/graficos/)
 
-Plano de trabalho interno do grupo: [`docs/PLANO_TRABALHO.md`](docs/PLANO_TRABALHO.md).
+Plano de trabalho inicial do grupo (divisão de tarefas): [`docs/PLANO_TRABALHO.md`](docs/PLANO_TRABALHO.md).
