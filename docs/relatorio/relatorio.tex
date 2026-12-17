@@ -105,8 +105,11 @@ Monitorização. Cada ligação é uma sub-rede /30 com 100~Mbit/s, 1~ms de atra
 filas de 100 pacotes. Os extremos são nós nativos do CORE; as quatro VNFs são contentores Docker
 da mesma imagem (\code{qosi-vnf:tp3}, Ubuntu 24.04 com \code{iproute2}, \code{iptables},
 \code{nftables}, \code{tcpdump} e \code{iperf3}), com duas interfaces e encaminhamento IPv4. As
-rotas são estáticas e não há caminhos alternativos, por isso todo o tráfego atravessa a cadeia
-completa.
+rotas são estáticas e o tráfego entre os extremos segue um único caminho.
+
+O classificador identifica a classe de cada fluxo à entrada da cadeia. A firewall bloqueia
+o tráfego não autorizado antes de este ocupar as filas do policiador. A sonda fica no fim
+para medir, por classe, o tráfego que o policiador encaminha para o servidor.
 
 \begin{figure}[htbp]
   \centering
@@ -155,10 +158,15 @@ lê esses scripts do próprio XML e os executa em cada nó: com \code{docker exe
 \subsection{Classificação (\code{iptables})}
 
 A VNF de classificação marca o campo DSCP no sentido \code{pc}~$\rightarrow$~\code{servidor},
-numa cadeia própria da tabela \code{mangle}, no gancho \code{FORWARD}. A classificação é feita
-por protocolo e porta: voz (UDP~5001) com EF, vídeo (UDP~5002) com AF41 e todo o resto com DSCP~0.
-O emissor não marca nada: a marcação é responsabilidade da VNF, o que impede que um terminal se
-promova a si próprio.
+numa cadeia própria da tabela \code{mangle}, no gancho \code{FORWARD}. A VNF atribui EF à voz
+(UDP~5001), AF41 ao vídeo (UDP~5002) e DSCP~0 ao restante tráfego de aplicação, incluindo
+o \emph{bulk} (TCP~5003). Estas regras substituem qualquer marcação prévia das aplicações.
+A única exceção diz respeito às sondas ICMP descritas abaixo.
+
+Escolhemos o \code{iptables} porque basta consultar o protocolo e a porta de destino para
+distinguir os três serviços. O Netfilter aplica as regras e altera o DSCP no próprio kernel
+Linux. Assim, dispensamos a inspeção de cada pacote em espaço de utilizador com Scapy e a
+configuração de um comutador virtual como o Open vSwitch.
 
 \begin{lstlisting}[language=bash]
 iptables -t mangle -A QOSI_CLASS -p icmp -m dscp --dscp 46 -j RETURN
@@ -168,8 +176,8 @@ iptables -t mangle -A QOSI_CLASS -p udp --dport 5001 -j DSCP --set-dscp 46
 iptables -t mangle -A QOSI_CLASS -p udp --dport 5002 -j DSCP --set-dscp 34
 \end{lstlisting}
 
-As duas primeiras regras são uma exceção para medição: preservam a marca EF ou AF41 de um
-\code{ping} já marcado (\code{ping -Q}), para podermos medir a latência de cada classe. Sem
+As duas primeiras regras são uma exceção para medição: preservam a marca EF ou AF41 de qualquer
+pacote ICMP. Usamos esta exceção nas sondas (\code{ping -Q}) para podermos medir a latência de cada classe. Sem
 elas, todos os pings seriam repostos a DSCP~0 e mediriam apenas a fila do \emph{best effort}.
 A marcação foi validada com \code{tcpdump}: \code{tos 0xb8} na voz, \code{0x88} no vídeo e
 \code{0x0} no restante tráfego.
