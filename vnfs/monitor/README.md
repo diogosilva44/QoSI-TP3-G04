@@ -106,6 +106,8 @@ As classes do policer seguem o `policer.sh`. No modo `qos`, `1:10`, `1:20` e `1:
 | `iperf3` (recebidos no servidor) | 2344 | 375 040 de dados |
 | Sonda (`counter voz`) | 2345 | 440 704 de IP |
 
+![Sonda e iperf3 no mesmo ensaio](../../docs/printsf2/18_sonda_vs_iperf3_voz.png)
+
 O pacote a mais é o datagrama de arranque que o `iperf3` envia antes do teste (4 B de dados). Os bytes batem certo: 2344 × (160 + 28) + (4 + 28) = 440 704. A diferença de +17,5% em relação ao `iperf3` é o peso dos cabeçalhos IP e UDP em pacotes de 160 B.
 
 **O dashboard mostra o efeito da QoS.** Os três fluxos durante 60 s, com gargalo de 10 Mbit/s, primeiro em `qos` e depois em `fifo` ([`experiments/results/monitor/`](../../experiments/results/monitor/)):

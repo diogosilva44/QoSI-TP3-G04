@@ -9,6 +9,7 @@ Scripts que automatizam as experiências de QoS sobre a cadeia de VNFs (CORE) e 
 | `run.sh` | Uma experiência: aplica o gargalo na VNF de policiamento (`fifo` ou `qos`), lança voz, vídeo e bulk, mede pings por classe, guarda os contadores do `tc` e calcula `resumo.json` |
 | `run_e2.sh` | Repete o `run.sh` para `fifo` e `qos` em vários gargalos e repetições; se uma corrida falhar, repete até 3 vezes |
 | `tabela_e2.py` | Lê os `resumo.json` e calcula a média por modo e gargalo (`results/<cenario>/tabela.csv`) |
+| `graficos.py` | Gera os gráficos do relatório (E1, E2, E3 e E5) a partir das tabelas, em [`docs/graficos/`](../docs/graficos/) |
 
 ## Como correr
 
