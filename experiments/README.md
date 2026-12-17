@@ -72,7 +72,7 @@ A garantia da classe de vídeo tem de cobrir o que ele envia (4 Mbit/s mais cabe
 - Cerca de metade das corridas falhava por o `iperf3` terminar os clientes UDP cedo (`control socket has closed unexpectedly`); a causa não foi identificada. O `run.sh` deteta a falha pelos logs dos servidores e o `run_e2.sh` repete a corrida.
 - `fifo` a 10 Mbit/s tem só 2 repetições (a terceira falhou 6 vezes seguidas).
 - Cada ponto tem 1 a 3 repetições, por isso os valores são indicativos (sem intervalos de confiança).
-- Foram feitas as experiências E2, E3, E5 e B4; as restantes da matriz (E1 e E4) ficaram por fazer; o E5 a 5 Mbit/s corresponde ao B4.
+- Foram feitas as experiências E1, E2, E3, E5 e B4; a restante da matriz (E4) ficou por fazer; o E5 a 5 Mbit/s corresponde ao B4.
 
 ## Resultados do E3: bulk com carga crescente (`results/e3-<carga>/`, 10 Mbit/s)
 
@@ -145,3 +145,15 @@ Leitura:
 - A partir dos 40% o vídeo chega inteiro e o bulk fica sempre em cerca de 5,5 Mbit/s, porque o HTB empresta ao bulk a parte da garantia que o vídeo não usa. Subir o peso só melhora um pouco a latência do vídeo (17,7 para 12,6 ms).
 - A regra que une o E5 e o B4 é que a garantia do vídeo deve cobrir o que ele ocupa no fio (cerca de 4,15 Mbit/s, estimativa), isto é, `VIDEO_PCT` de pelo menos 415 / gargalo em Mbit/s: cerca de 42% a 10 Mbit/s (o valor por omissão de 50% chega) e cerca de 83% a 5 Mbit/s (daí os 85%).
 - Falhas do `iperf3` neste ensaio: 7 em 15 tentativas (as corridas falhadas foram repetidas até passarem).
+
+## E1: custo da cadeia (cada fluxo sozinho)
+
+`experiments/run_e1.sh` corre a voz, o vídeo e o bulk **sozinhos** (opção `SO=` do `run.sh`), a 10 Mbit/s, 30 s, 3 repetições, em `fifo` e `qos`. A referência é o `fifo` (mesma cadeia, sem classes), porque não é possível tirar as VNFs do caminho. Tabelas: `python3 experiments/tabela_e2.py e1-voz` (e `e1-video`, `e1-bulk`).
+
+| Fluxo sozinho | fifo | qos |
+| --- | --- | --- |
+| Voz | 0% perdas, jitter 0,37 ms, RTT 11,7 ms | 0% perdas, jitter 0,34 ms, RTT 11,5 ms |
+| Vídeo | 4,0 Mbit/s, 0% perdas, jitter 0,25 ms | 4,0 Mbit/s, 0% perdas, jitter 0,26 ms |
+| Bulk | 9,55 Mbit/s; pings 113,8 / 113,6 / 113,9 ms | 9,55 Mbit/s; pings 113,0 / 11,7 / 11,7 ms |
+
+Sem congestionamento o `qos` não acrescenta custo mensurável. Com o bulk sozinho a encher a fila, o `qos` mantém os pings EF e AF41 a cerca de 11,7 ms. A voz falhou no `iperf3` mesmo sozinha (uma repetição de `qos` falhou 3 vezes seguidas), por isso o arranque do bulk não explica as falhas intermitentes.

@@ -1,0 +1,3 @@
+gargalo_Mbit/s,modo,reps,voz_perdas_%,voz_perdas_%_sd,voz_jitter_ms,voz_jitter_ms_sd,video_Mbit/s,video_Mbit/s_sd,video_perdas_%,video_perdas_%_sd,video_jitter_ms,video_jitter_ms_sd,bulk_Mbit/s,bulk_Mbit/s_sd,rtt_be_ms,rtt_be_ms_sd,rtt_ef_ms,rtt_ef_ms_sd,rtt_af41_ms,rtt_af41_ms_sd
+10,fifo,3,,,,,,,,,,,9.55,0.0,113.84,0.52,113.64,0.62,113.89,0.59
+10,qos,3,,,,,,,,,,,9.55,0.0,112.98,4.46,11.7,0.11,11.72,0.05
