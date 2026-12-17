@@ -3,3 +3,9 @@ experiments/results/teste/
 __pycache__/
 *.save
 *.save.*
+
+# Auxiliares do LaTeX (so na pasta do relatorio)
+docs/relatorio/*.aux
+docs/relatorio/*.log
+docs/relatorio/*.out
+texput.log

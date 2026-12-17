@@ -111,7 +111,7 @@ da mesma imagem (\code{qosi-vnf:tp3}, Ubuntu 24.04 com \code{iproute2}, \code{ip
 rotas são estáticas e não há caminhos alternativos, por isso todo o tráfego atravessa a cadeia
 completa.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=0.85\textwidth]{01_topologia_core_4vnfs.png}
   \caption{Topologia no CORE: \code{pc}, as quatro VNFs (contentores Docker) e o \code{servidor}.}
@@ -363,7 +363,7 @@ entra nas suas estatísticas. Os bytes batem certo: $2344 \times (160+28) + (4+2
 exatamente o valor da sonda. A diferença de 17,5\% face aos dados do \code{iperf3} é o peso dos
 cabeçalhos IP e UDP em pacotes de 160~B.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=0.9\textwidth]{18_sonda_vs_iperf3_voz.png}
   \caption{Contadores da sonda (em cima) e resultado do \code{iperf3} (em baixo) no mesmo ensaio de voz.}
@@ -383,7 +383,7 @@ Quando o bulk está sozinho e enche o gargalo, a diferença entre os modos é cl
 cerca de 114~ms. Em \code{qos}, o bulk ocupa os mesmos 9,55~Mbit/s, mas os pings EF e AF41 passam
 à frente e ficam em 11,7~ms.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=0.55\textwidth]{e1_bulk_sozinho_rtt.png}
   \caption{E1: RTT por classe com o bulk sozinho a encher o gargalo de 10~Mbit/s.}
@@ -399,7 +399,7 @@ isso têm todas a mesma latência, que cresce à medida que o gargalo aperta: 62
 0,52\%). Em \code{qos}, a voz fica entre 12 e 15~ms em todos os gargalos e nunca perde pacotes, e
 o vídeo tem o mesmo comportamento a 10 e 20~Mbit/s.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{e2_latencia_por_classe.png}
   \caption{E2: RTT médio por classe, com os três fluxos em simultâneo.}
@@ -437,7 +437,7 @@ vídeo só tem 2,5~Mbit/s garantidos para os 4~Mbit/s que envia; como tem priori
 apenas no empréstimo do excedente, fica com 2,63~Mbit/s, perde 34\% dos pacotes e o seu RTT sobe
 para 378~ms. Este problema motivou a otimização da Secção~\ref{sec:otim}.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=0.75\textwidth]{e2_perdas.png}
   \caption{E2: perdas da voz e do vídeo.}
@@ -451,7 +451,7 @@ esperam nela; o \code{tc} já não separa as classes, mas a sonda continua a mos
 cada uma. Uma fila de cerca de 100 pacotes de 1300~B a 10~Mbit/s representa cerca de 100~ms de
 espera, o que explica os 102~ms medidos em \code{fifo}.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{16_grafana_qos_fifo_debito.png}\\[0.4em]
   \includegraphics[width=\textwidth]{17_grafana_qos_fifo_descartes_filas.png}
@@ -477,7 +477,7 @@ e acima dela fica sempre cheia. Em \code{qos}, o jitter da voz fica abaixo de 1~
 8~Mbit/s. O ponto de 1~Mbit/s em \code{fifo} tem um desvio-padrão maior do que a média nas
 perdas, porque uma das repetições é atípica, e não deve ser interpretado.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{e3_latencia_vs_carga.png}
   \caption{E3: RTT da voz, RTT do bulk e jitter da voz em função da carga de bulk (10~Mbit/s).}
@@ -493,7 +493,7 @@ vídeo chega inteiro e o bulk mantém cerca de 5,5~Mbit/s, porque o HTB lhe empr
 garantia que o vídeo não usa; subir o peso só melhora um pouco a latência do vídeo (de 17,7 para
 12,6~ms).
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{e5_peso_video.png}
   \caption{E5: efeito da garantia do vídeo (\code{VIDEO\_PCT}) em modo \code{qos} a 10~Mbit/s.}
