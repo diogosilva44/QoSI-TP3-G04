@@ -92,6 +92,7 @@ avaliação; a Secção~\ref{sec:res} os resultados; a Secção~\ref{sec:disc} d
 Secção~\ref{sec:conc} conclui.
 
 % ================================================================ 2
+\clearpage
 \section{Arquitetura e ambiente}
 \label{sec:arq}
 
@@ -113,7 +114,7 @@ para medir, por classe, o tráfego que o policiador encaminha para o servidor.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.85\textwidth]{01_topologia_core_4vnfs.png}
+  \includegraphics[width=0.64\textwidth]{01_topologia_core_4vnfs.png}
   \caption{Topologia no CORE: \code{pc}, as quatro VNFs (contentores Docker) e o \code{servidor}.}
   \label{fig:topologia}
 \end{figure}
@@ -268,7 +269,7 @@ A monitorização tem três componentes:
   \item \textbf{Exportador} (no host): em cada pedido do Prometheus, lê por \code{docker exec}
     os contadores da sonda e as estatísticas do HTB da VNF de policiamento
     (\code{tc -s class show}): bytes e pacotes enviados, descartes, ocupação da fila e débitos
-    configurados por classe. Deteta sozinho se o policiador está em \code{fifo}, \code{qos} ou
+    configurados por classe. Deteta sozinho se o policiador está em~\code{fifo}, \code{qos} ou
     desligado, e publica tudo no formato de texto do Prometheus. Usa apenas a biblioteca padrão
     do Python.
   \item \textbf{Prometheus e Grafana}~\cite{prometheus,grafana}: o Prometheus recolhe as métricas
@@ -337,7 +338,7 @@ A referência é sempre o modo \code{fifo} com o mesmo gargalo. Retirar as VNFs 
 seria uma comparação justa, porque eliminaria também o gargalo.
 
 \begin{itemize}
-  \item \textbf{E1, custo da cadeia:} cada fluxo sozinho, a 10~Mbit/s, em \code{fifo} e \code{qos}.
+  \item \textbf{E1, custo da cadeia:} cada fluxo sozinho, a 10~Mbit/s, em~\code{fifo} e \code{qos}.
   \item \textbf{E2, efeito da QoS:} os três fluxos em simultâneo, gargalos de 5, 10 e 20~Mbit/s.
   \item \textbf{E3, carga crescente:} voz e vídeo constantes e bulk a 1, 3, 5 e 8~Mbit/s e sem
     limite, gargalo de 10~Mbit/s.
@@ -379,8 +380,8 @@ cerca de 11,5~ms compara com os 10~ms configurados nos links (5 ligações $\tim
 $\times$ 1~ms): o processamento das quatro VNFs e da emulação fica abaixo de 2~ms por ida e volta.
 
 Quando o bulk está sozinho e enche o gargalo, a diferença entre os modos é clara
-(Figura~\ref{fig:e1}). Em \code{fifo}, qualquer pacote espera na fila cheia: os três pings têm
-cerca de 114~ms. Em \code{qos}, o bulk ocupa os mesmos 9,55~Mbit/s, mas os pings EF e AF41 passam
+(Figura~\ref{fig:e1}). Em~\code{fifo}, qualquer pacote espera na fila cheia: os três pings têm
+cerca de 114~ms. Em~\code{qos}, o bulk ocupa os mesmos 9,55~Mbit/s, mas os pings EF e AF41 passam
 à frente e ficam em 11,7~ms.
 
 \begin{figure}[htbp]
@@ -393,10 +394,10 @@ cerca de 114~ms. Em \code{qos}, o bulk ocupa os mesmos 9,55~Mbit/s, mas os pings
 \subsection{E2: efeito da QoS com os três fluxos}
 
 É o resultado principal (Figura~\ref{fig:e2lat}, Figura~\ref{fig:e2perdas} e
-Tabela~\ref{tab:e2}). Em \code{fifo}, as três classes partilham uma fila que o TCP enche, por
+Tabela~\ref{tab:e2}). Em~\code{fifo}, as três classes partilham uma fila que o TCP enche, por
 isso têm todas a mesma latência, que cresce à medida que o gargalo aperta: 62~ms a 20~Mbit/s,
 102~ms a 10~Mbit/s e 185~ms a 5~Mbit/s. A voz e o vídeo também perdem pacotes (até 1,23\% e
-0,52\%). Em \code{qos}, a voz fica entre 12 e 15~ms em todos os gargalos e nunca perde pacotes, e
+0,52\%). Em~\code{qos}, a voz fica entre 12 e 15~ms em todos os gargalos e nunca perde pacotes, e
 o vídeo tem o mesmo comportamento a 10 e 20~Mbit/s.
 
 \begin{figure}[htbp]
@@ -422,17 +423,15 @@ o vídeo tem o mesmo comportamento a 10 e 20~Mbit/s.
     20 & qos  & 0    & 1,31 & 0     & 14,58 & 15,1  & 79,5 \\
     \bottomrule
   \end{tabular}
-  \caption{E2: médias das repetições (3 por ponto; 2 em \code{fifo} a 10~Mbit/s). Desvios-padrão
-  em \code{experiments/results/e2/tabela.csv}.}
+  \caption{E2: médias das repetições (3 por ponto; 2 em~\code{fifo} a 10~Mbit/s). Desvios-padrão~em~\code{experiments/results/e2/tabela.csv}.}
   \label{tab:e2}
 \end{table}
 
 O débito do bulk praticamente não muda entre modos (5,51 contra 5,41~Mbit/s a 10~Mbit/s; 14,21
 contra 14,58~Mbit/s a 20~Mbit/s): a QoS reordena quem passa primeiro, mas não desperdiça
-capacidade. O preço é a latência do bulk, que passa a esperar sozinho na sua fila: 176~ms em
-\code{qos} contra 102~ms em \code{fifo}, a 10~Mbit/s.
+capacidade. O preço é a latência do bulk, que passa a esperar sozinho na sua fila: 176~ms em~\code{qos} contra 102~ms em~\code{fifo}, a 10~Mbit/s.
 
-O caso a 5~Mbit/s em \code{qos} mostra um erro de dimensionamento. Com \code{VIDEO\_PCT=50}, o
+O caso a 5~Mbit/s em~\code{qos} mostra um erro de dimensionamento. Com \code{VIDEO\_PCT=50}, o
 vídeo só tem 2,5~Mbit/s garantidos para os 4~Mbit/s que envia; como tem prioridade sobre o bulk
 apenas no empréstimo do excedente, fica com 2,63~Mbit/s, perde 34\% dos pacotes e o seu RTT sobe
 para 378~ms. Este problema motivou a otimização da Secção~\ref{sec:otim}.
@@ -444,37 +443,35 @@ para 378~ms. Este problema motivou a otimização da Secção~\ref{sec:otim}.
   \label{fig:e2perdas}
 \end{figure}
 
+\clearpage
 A Figura~\ref{fig:grafana} mostra o mesmo efeito em tempo real no Grafana, num ensaio de 60~s a
-10~Mbit/s em \code{qos} seguido de outro em \code{fifo}. Em \code{qos}, só a fila do bulk enche e
-só ele perde pacotes. Em \code{fifo}, a fila única fica cheia (90 a 99 pacotes) e todos os fluxos
+10~Mbit/s em~\code{qos} seguido de outro em~\code{fifo}. Em~\code{qos}, só a fila do bulk enche e
+só ele perde pacotes. Em~\code{fifo}, a fila única fica cheia (90 a 99 pacotes) e todos os fluxos
 esperam nela; o \code{tc} já não separa as classes, mas a sonda continua a mostrar o débito de
 cada uma. Uma fila de cerca de 100 pacotes de 1300~B a 10~Mbit/s representa cerca de 100~ms de
-espera, o que explica os 102~ms medidos em \code{fifo}.
+espera, o que explica os 102~ms medidos em~\code{fifo}.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{16_grafana_qos_fifo_debito.png}\\[0.4em]
   \includegraphics[width=\textwidth]{17_grafana_qos_fifo_descartes_filas.png}
-  \caption{Painel do Grafana: ensaio em \code{qos} (à esquerda, cerca das 18:46) e em \code{fifo}
-  (ao centro, 18:48). Em cima, débito por classe à saída da cadeia e no gargalo; em baixo,
-  descartes, perdas e ocupação das filas.}
+  \caption{Grafana em~\code{qos} (à esquerda, 18:46) e em~\code{fifo} (ao centro, 18:48).
+  Em cima, débito por classe no gargalo e à saída da cadeia. Em baixo, descartes, perdas e ocupação das~filas.}
   \label{fig:grafana}
 \end{figure}
 
 \subsection{E3: latência em função da carga}
 
-Com a voz e o vídeo constantes e o bulk a aumentar (Figura~\ref{fig:e3}), a latência em
-\code{fifo} sobe para todas as classes (18, 28 e 35~ms até 5~Mbit/s de bulk, e cerca de 100~ms
-em saturação). Em \code{qos}, a voz fica entre 12 e 16~ms em todas as cargas, e só o bulk paga a
-fila (cerca de 186~ms em saturação). O ponto de saturação fica perto dos 5,5~Mbit/s de bulk
+Com a voz e o vídeo constantes e o bulk a aumentar (Figura~\ref{fig:e3}), a latência em~\code{fifo} sobe para todas as classes (18, 28 e 35~ms até 5~Mbit/s de bulk, e cerca de 100~ms
+em~saturação). Em~\code{qos}, a voz fica entre 12 e 16~ms em todas as cargas, e só o bulk paga a
+fila (cerca de 186~ms em~saturação). O ponto de saturação fica perto dos 5,5~Mbit/s de bulk
 (10~Mbit/s menos o vídeo e a voz); a partir daí o bulk não passa desse valor, por isso 8~Mbit/s e
 ``sem limite'' dão o mesmo resultado. Com pouca carga, a QoS quase não se nota; o ganho aparece
 com o congestionamento.
 
-O jitter da voz em \code{fifo} sobe até 6,6~ms antes da saturação e volta a descer em
-saturação; uma explicação plausível, que não confirmámos, é que abaixo da saturação a fila oscila
-e acima dela fica sempre cheia. Em \code{qos}, o jitter da voz fica abaixo de 1~ms até aos
-8~Mbit/s. O ponto de 1~Mbit/s em \code{fifo} tem um desvio-padrão maior do que a média nas
+O jitter da voz em~\code{fifo} sobe até 6,6~ms antes da saturação e volta a descer em~saturação; uma explicação plausível, que não confirmámos, é que abaixo da saturação a fila oscila
+e acima dela fica sempre cheia. Em~\code{qos}, o jitter da voz fica abaixo de 1~ms até aos
+8~Mbit/s. O ponto de 1~Mbit/s em~\code{fifo} tem um desvio-padrão maior do que a média nas
 perdas, porque uma das repetições é atípica, e não deve ser interpretado.
 
 \begin{figure}[htbp]
@@ -601,6 +598,7 @@ por ponto, a orquestração com uma plataforma MANO e a classificação dinâmic
 \noindent O registo detalhado das contribuições está no histórico do repositório Git.
 
 % ---------------------------------------------------------------- Referencias
+\clearpage
 \begin{thebibliography}{99}
 \bibitem{rfc2474} K. Nichols, S. Blake, F. Baker e D. Black, ``Definition of the Differentiated
   Services Field (DS Field) in the IPv4 and IPv6 Headers,'' RFC 2474, IETF, dez. 1998.
